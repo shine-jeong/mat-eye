@@ -1,0 +1,11 @@
+[
+ {"id":"screw","name":"스크류·드럼·볼","chip":"스크류 PEI·PC","materials":"울템(PEI), 트라이탄, PPSU, 에코젠, PC, POM","indicators":["brent","naphtha","benzene","bpa","pta","meg"]},
+ {"id":"housing","name":"본체·하우징","chip":"하우징 ABS·PP","materials":"ABS, PP","indicators":["brent","pp","styrene"]},
+ {"id":"strainer","name":"스트레이너·칼날","chip":"스트레이너 SUS","materials":"스테인리스(STS304)","indicators":["nickel","chrome","ironore"]},
+ {"id":"motor","name":"모터","chip":"모터 구리·NdPr","materials":"구리 코일, 전기강판, 자석","indicators":["copper","steel","ndpr"]},
+ {"id":"gear","name":"기어","chip":"기어 POM","materials":"POM, 금속","indicators":["methanol","steel"]},
+ {"id":"packing","name":"패킹","chip":"패킹 실리콘","materials":"실리콘","indicators":["silicon"]},
+ {"id":"pcb","name":"PCB·전원코드","chip":"PCB·코드 구리·PVC","materials":"구리, 주석(납땜), PVC","indicators":["copper","tin","pvc"]},
+ {"id":"package","name":"포장","chip":"포장 펄프·EPS","materials":"골판지, EPS","indicators":["pulp","styrene"]},
+ {"id":"common","name":"공통","chip":"공통 환율·운임","materials":"–","indicators":["usdkrw","cnykrw","scfi"]}
+]

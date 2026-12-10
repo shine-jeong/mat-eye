@@ -1,0 +1,173 @@
+{
+ "hub": {
+  "x": 1560,
+  "y": 255
+ },
+ "nodes": [
+  {
+   "id": "chile",
+   "x": 500,
+   "y": 450,
+   "lx": 410,
+   "ly": 378,
+   "title": "칠레 · 구리 광산",
+   "inds": [
+    "copper"
+   ]
+  },
+  {
+   "id": "comex",
+   "x": 600,
+   "y": 150,
+   "lx": 560,
+   "ly": 90,
+   "title": "뉴욕 COMEX·CME · 알루미늄·철강",
+   "inds": [
+    "aluminium",
+    "steel"
+   ]
+  },
+  {
+   "id": "lme",
+   "x": 860,
+   "y": 110,
+   "lx": 780,
+   "ly": 42,
+   "title": "런던 LME · 니켈·주석",
+   "inds": [
+    "nickel",
+    "tin"
+   ]
+  },
+  {
+   "id": "baotou",
+   "x": 1290,
+   "y": 120,
+   "lx": 1270,
+   "ly": 60,
+   "title": "바오터우 · 희토류 NdPr",
+   "inds": [
+    "ndpr"
+   ]
+  },
+  {
+   "id": "shanghai",
+   "x": 1400,
+   "y": 255,
+   "lx": 1330,
+   "ly": 205,
+   "title": "상하이 · 해상운임",
+   "inds": [
+    "scfi"
+   ]
+  },
+  {
+   "id": "singapore",
+   "x": 1280,
+   "y": 395,
+   "lx": 1150,
+   "ly": 338,
+   "title": "싱가포르 · 나프타",
+   "inds": [
+    "naphtha"
+   ]
+  },
+  {
+   "id": "indo",
+   "x": 1360,
+   "y": 430,
+   "lx": 1290,
+   "ly": 377,
+   "title": "인니 · 니켈 광석",
+   "inds": [],
+   "text": "니켈 원광 · 뉴스로 추적"
+  },
+  {
+   "id": "mideast",
+   "x": 975,
+   "y": 262,
+   "lx": 840,
+   "ly": 322,
+   "title": "중동 · 원유 Brent",
+   "inds": [
+    "brent"
+   ]
+  },
+  {
+   "id": "brazil",
+   "x": 630,
+   "y": 400,
+   "lx": 648,
+   "ly": 356,
+   "title": "브라질 · 펄프",
+   "inds": [
+    "pulp"
+   ]
+  },
+  {
+   "id": "safrica",
+   "x": 930,
+   "y": 425,
+   "lx": 945,
+   "ly": 400,
+   "title": "남아공 · 크롬",
+   "inds": [
+    "chrome"
+   ]
+  },
+  {
+   "id": "australia",
+   "x": 1490,
+   "y": 425,
+   "lx": 1505,
+   "ly": 410,
+   "title": "호주 · 철광석",
+   "inds": [
+    "ironore"
+   ]
+  }
+ ],
+ "box": {
+  "x": 992,
+  "y": 100,
+  "title": "중국 거래소 · 석유화학",
+  "node": {
+   "x": 1240,
+   "y": 190
+  },
+  "inds": [
+   "pvc",
+   "styrene",
+   "pp",
+   "methanol",
+   "silicon",
+   "benzene",
+   "bpa",
+   "pta",
+   "meg"
+  ]
+ },
+ "expo": [
+  {
+   "x": 1533,
+   "y": 220,
+   "lx": 1440,
+   "ly": 172,
+   "name": "KOPLAS · 킨텍스"
+  },
+  {
+   "x": 610,
+   "y": 230,
+   "lx": 622,
+   "ly": 245,
+   "name": "NPE · 올랜도"
+  },
+  {
+   "x": 1285,
+   "y": 292,
+   "lx": 1297,
+   "ly": 308,
+   "name": "CHINAPLAS"
+  }
+ ]
+}

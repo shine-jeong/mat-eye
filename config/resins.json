@@ -1,0 +1,23 @@
+{
+ "_설명": "휴롬이 쓰는 플라스틱 수지 × 국가별 단가 설정. hs = 관세청 품목번호(6자리). spot = SunSirs 중국 현물 이름(없으면 null). hs_check=true 는 품목번호가 다른 수지와 섞여 있거나 분류 확인이 필요한 것.",
+ "countries": [
+  {"code": "CN", "name": "중국"},
+  {"code": "TW", "name": "대만"},
+  {"code": "JP", "name": "일본"},
+  {"code": "US", "name": "미국"},
+  {"code": "SA", "name": "사우디"},
+  {"code": "TH", "name": "태국"}
+ ],
+ "resins": [
+  {"id": "abs",  "name": "ABS",            "kind": "범용", "parts": "본체·하우징",        "hs": "390330", "spot": null},
+  {"id": "pp",   "name": "PP",             "kind": "범용", "parts": "본체·하우징",        "hs": "390210", "spot": "PP"},
+  {"id": "pc",   "name": "PC",             "kind": "범용", "parts": "스크류·드럼·볼",     "hs": "390740", "spot": "PC"},
+  {"id": "pom",  "name": "POM",            "kind": "범용", "parts": "기어 · 스크류",       "hs": "390710", "spot": null},
+  {"id": "pvc",  "name": "PVC",            "kind": "범용", "parts": "전원코드",           "hs": "390410", "spot": "PVC"},
+  {"id": "eps",  "name": "PS · EPS",       "kind": "범용", "parts": "포장",               "hs": "390311", "spot": null},
+  {"id": "pet",  "name": "PET (코폴리에스터 참고)", "kind": "참고", "parts": "트라이탄·에코젠 방향 참고", "hs": "390761", "spot": "PET"},
+  {"id": "copes","name": "코폴리에스터 (트라이탄·에코젠)", "kind": "특수", "parts": "스크류·드럼·볼", "hs": "390799", "spot": null, "hs_check": true},
+  {"id": "pei",  "name": "PEI (울템) · PPSU", "kind": "특수", "parts": "스크류·드럼·볼",  "hs": "391190", "spot": null, "hs_check": true},
+  {"id": "sil",  "name": "실리콘",          "kind": "특수", "parts": "패킹",               "hs": "391000", "spot": null, "hs_check": true}
+ ]
+}

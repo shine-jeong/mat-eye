@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><head><link rel="icon" href="mat-eye.ico"><meta charset="utf-8">
+<title>MAT-EYE · 부품·원재료 연결표</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e4f7ff;font-family:"Bahnschrift","Malgun Gothic",sans-serif;background:radial-gradient(ellipse at 70% 0%,#0f3352 0%,#061a2c 55%,#030c18 100%) fixed;padding:18px 24px 60px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,227,255,.03) 0 1px,transparent 1px 3px)}
+.c{color:#4fe3ff;text-shadow:0 0 8px rgba(79,227,255,.6)}.m{color:#8fb8cc}
+a{color:#4fe3ff}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+h1{margin:6px 0 0;font-size:34px;font-weight:900;text-shadow:0 0 14px rgba(79,227,255,.4)}
+.sys{font:12px Consolas,"Malgun Gothic",monospace;color:#7fd9f5;text-align:right;line-height:1.6}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:12px;flex-wrap:wrap}
+.kpis{display:flex;gap:12px}
+.k{min-width:170px;padding:8px 14px;border:1px solid rgba(79,227,255,.45);background:rgba(6,28,48,.72)}
+.k small{font-size:12.5px;color:#b9dcec}.k b{display:block;font-size:26px;text-shadow:0 0 12px currentColor}
+.f{display:flex;gap:8px}
+.f button,.f a{border:1px solid #2a7aa3;padding:8px 14px;font-size:14px;background:rgba(6,28,48,.6);color:#e4f7ff;cursor:pointer;text-decoration:none;font-family:inherit}
+.f .on{border-color:#4fe3ff;color:#4fe3ff;box-shadow:0 0 10px rgba(79,227,255,.35)}
+.f .x{background:#4fe3ff;color:#021018;font-weight:800;border-color:#4fe3ff}
+table{width:100%;border-collapse:collapse;background:rgba(6,28,48,.72);border:1px solid rgba(79,227,255,.45);box-shadow:0 0 22px rgba(79,227,255,.15)}
+th{font-size:13px;letter-spacing:1px;color:#4fe3ff;text-align:left;padding:9px 12px;border-bottom:1px solid #2a7aa3;background:rgba(79,227,255,.08);position:sticky;top:0}
+td{font-size:14.5px;padding:7px 12px;border-bottom:1px solid #14405c;vertical-align:top;line-height:1.5}
+td.p{font-weight:800;font-size:16px;white-space:nowrap}
+td div{white-space:nowrap}small.s{color:#8fb8cc;font-size:12px;margin-left:6px}
+.st-alert{color:#ff8f80}.st-watch{color:#f2c14a}.st-down{color:#6fe8ff}.st-normal{color:#4fe3ff}.st-verify,.st-none{color:#8fb8cc}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:currentColor;box-shadow:0 0 8px currentColor}
+.ex{font-size:11px;border:1px solid #8fb8cc;color:#8fb8cc;padding:0 4px;margin-left:4px}
+.note{margin-top:12px;font-size:13px;color:#8fb8cc;line-height:1.7}
+tr{animation:in .5s ease-out both}@keyframes in{from{opacity:0;transform:translateX(-10px)}}
+</style></head><body>
+<div class="top">
+ <div><div class="m"><a href="/">MAT-EYE</a> › 부품 영향 판정 › <b class="c">부품 · 원재료 연결표</b></div><h1 id="title">착즙기 부품 × 원재료 지표</h1></div>
+ <div class="sys" id="sys">불러오는 중…</div>
+</div>
+<div class="bar">
+ <div class="kpis" id="kpis"></div>
+ <div class="f" id="filters"><button data-f="all" class="on">전체</button><button data-f="warn">경계·주의</button><button data-f="nego">인하 근거</button><a class="x" href="/api/parts.csv">엑셀 받기 ↓</a><a href="/">← 첫 화면</a></div>
+</div>
+<table><thead><tr><th>부품</th><th>주요 재질</th><th>원재료 지표</th><th>현재 값</th><th>월 변동</th><th>출처 · 주기</th><th>영향 판정 · 근거</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="note">
+ [계산] 월 변동(%) = (현재 값 ÷ 약 1개월 전 값 − 1) × 100 · 경계: 연결 지표 중 하나라도 +3% 이상 · 주의: +1% 이상 · 인하 근거: −3% 이하<br>
+ [추정] 부품과 원재료 연결은 일반 착즙기 구조 기준입니다(휴롬 BOM 연결 전). 「예시」 표시는 data/manual.csv 의 예시값이니 실제 값으로 바꿔 주세요.<br>
+ [확인 필요] 월 변동이 ±40%를 넘으면 선물 월물 교체 같은 이상치일 수 있어 판정에서 빼고 「확인 필요」로 표시합니다.
+</div>
+<script>
+const fmt=v=>v==null?"–":Math.abs(v)>=1000?v.toLocaleString("ko-KR",{maximumFractionDigits:0}):v.toLocaleString("ko-KR",{maximumFractionDigits:2});
+const ar=c=>c==null?"–":(c>=0?"▲":"▼")+Math.abs(c).toFixed(1)+"%";
+const L={alert:"경계",watch:"주의",normal:"정상",down:"하락",verify:"확인 필요",none:"값 없음"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let S=null,F="all";
+function draw(){
+ const by=Object.fromEntries(S.indicators.map(i=>[i.id,i])),P=S.parts;
+ const vis=S.indicators.filter(i=>!i.hidden);
+ document.getElementById("title").textContent=`착즙기 부품 ${P.length}개 분류 × 원재료 ${vis.length}개 지표`;
+ document.getElementById("sys").innerHTML=`SYS ▸ MAT-EYE CORE ONLINE<br>최종 갱신 ${S.updated}<br>자동 ${vis.filter(i=>i.auto).length} · 수기 ${vis.filter(i=>!i.auto).length} · 예시값 ${vis.filter(i=>i.sample).length}`;
+ const k=(t,v,c,e)=>`<div class="k"><small>${t}</small><b class="${c||""}">${v}</b><small>${e||""}</small></div>`;
+ document.getElementById("kpis").innerHTML=k("경계",P.filter(p=>p.status==="alert").length,"st-alert",P.filter(p=>p.status==="alert").map(p=>p.name).join(" · "))+k("주의",P.filter(p=>p.status==="watch").length,"st-watch",P.filter(p=>p.status==="watch").map(p=>p.name).join(" · "))+k("인하 협상 근거",P.filter(p=>p.nego).length,"st-down")+k("확인 필요 지표",vis.filter(i=>i.status==="verify"||i.value==null).length,"st-verify");
+ const rows=P.filter(p=>F==="all"||(F==="warn"&&p.status!=="normal")||(F==="nego"&&p.nego));
+ document.getElementById("tb").innerHTML=rows.map((p,n)=>{const I=p.indicators.map(x=>by[x]).filter(Boolean);
+  return `<tr style="animation-delay:${n*60}ms"><td class="p">${esc(p.name)}</td><td>${esc(p.materials)}</td>
+  <td>${I.map(i=>`<div>${esc(i.name)}</div>`).join("")}</td>
+  <td>${I.map(i=>`<div><b>${fmt(i.value)}</b> <small class="s">${esc(i.unit)}</small>${i.sample?'<span class="ex">예시</span>':""}</div>`).join("")}</td>
+  <td>${I.map(i=>`<div class="st-${i.status}">${ar(i.change)}${i.status==="verify"?" 확인 필요":""}</div>`).join("")}</td>
+  <td>${I.map(i=>`<div class="m" style="font-size:13px">${esc(i.source||"–")} · ${esc(i.freq)}</div>`).join("")}</td>
+  <td><span class="st-${p.status}"><span class="dot"></span>${L[p.status]}</span> ${esc(p.reason)}</td></tr>`}).join("");
+}
+document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+async function load(){try{S=await (await fetch("/api/snapshot",{cache:"no-store"})).json();draw()}catch(e){document.getElementById("sys").textContent="서버 연결 실패 — run.bat 이 켜져 있는지 확인"}}
+load();setInterval(load,60000);
+</script>
+</body></html>

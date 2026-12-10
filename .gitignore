@@ -1,0 +1,8 @@
+.env
+site/
+logs/
+__pycache__/
+data/history/
+data/snapshot.json
+docs/
+*.zip

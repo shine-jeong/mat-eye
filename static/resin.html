@@ -1,0 +1,111 @@
+<!doctype html><html lang="ko"><head><link rel="icon" href="mat-eye.ico"><meta charset="utf-8">
+<title>MAT-EYE · 수지 국가별 단가</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e4f7ff;font-family:"Bahnschrift","Malgun Gothic",sans-serif;background:radial-gradient(ellipse at 70% 0%,#0f3352 0%,#061a2c 55%,#030c18 100%) fixed;padding:18px 24px 60px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,227,255,.03) 0 1px,transparent 1px 3px)}
+.c{color:#4fe3ff;text-shadow:0 0 8px rgba(79,227,255,.6)}.m{color:#8fb8cc}
+a{color:#4fe3ff}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+h1{margin:6px 0 0;font-size:34px;font-weight:900;text-shadow:0 0 14px rgba(79,227,255,.4)}
+.sys{font:12px Consolas,"Malgun Gothic",monospace;color:#7fd9f5;text-align:right;line-height:1.6}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:12px;flex-wrap:wrap}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}
+.k{min-width:160px;padding:8px 14px;border:1px solid rgba(79,227,255,.45);background:rgba(6,28,48,.72)}
+.k small{font-size:12.5px;color:#b9dcec}.k b{display:block;font-size:24px;text-shadow:0 0 12px currentColor}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.f button,.f a{border:1px solid #2a7aa3;padding:8px 14px;font-size:14px;background:rgba(6,28,48,.6);color:#e4f7ff;cursor:pointer;text-decoration:none;font-family:inherit}
+.f .on{border-color:#4fe3ff;color:#4fe3ff;box-shadow:0 0 10px rgba(79,227,255,.35)}
+.f .x{background:#4fe3ff;color:#021018;font-weight:800;border-color:#4fe3ff}
+.warn{border:1px solid #f2c14a;background:rgba(242,193,74,.08);color:#f6dc9a;padding:10px 14px;margin:0 0 10px;font-size:14px;line-height:1.6}
+.warn b{color:#f2c14a}
+table{width:100%;border-collapse:collapse;background:rgba(6,28,48,.72);border:1px solid rgba(79,227,255,.45);box-shadow:0 0 22px rgba(79,227,255,.15)}
+th{font-size:13px;color:#4fe3ff;text-align:center;padding:8px 8px;border-bottom:1px solid #2a7aa3;background:rgba(79,227,255,.08);position:sticky;top:0;line-height:1.3}
+th small{display:block;color:#8fb8cc;font-weight:400;font-size:11px}
+th.l{text-align:left}
+td{font-size:14px;padding:6px 8px;border-bottom:1px solid #14405c;border-left:1px solid #0f3450;text-align:center;line-height:1.35;min-width:96px}
+td.p{text-align:left;white-space:nowrap;border-left:0}
+td.p b{font-size:16px}td.p small{display:block;color:#8fb8cc;font-size:12px}
+.kind{font-size:11px;border:1px solid #2a7aa3;color:#7fd9f5;padding:0 5px;margin-left:6px;vertical-align:middle}
+.kind.특수{border-color:#f2a04a;color:#f2a04a}.kind.참고{border-color:#8fb8cc;color:#8fb8cc}
+td.v{cursor:pointer}td.v:hover{outline:1px solid #4fe3ff}
+td.sel{outline:2px solid #4fe3ff;box-shadow:inset 0 0 14px rgba(79,227,255,.35)}
+td.v b{font-size:15px}td.v small{display:block;font-size:12px}
+td.none{color:#4b6f84;font-size:12px}
+.up3{background:rgba(255,110,90,.22)}.up1{background:rgba(242,193,74,.16)}.dn3{background:rgba(79,227,255,.16)}
+.st-up3{color:#ff8f80}.st-up1{color:#f2c14a}.st-dn3{color:#6fe8ff}.st-flat{color:#b9dcec}
+.sm{font-size:10.5px;border:1px solid #8fb8cc;color:#8fb8cc;padding:0 3px;margin-left:3px}
+.panel{margin-top:14px;border:1px solid rgba(79,227,255,.45);background:rgba(6,28,48,.72);padding:12px 16px;display:none}
+.panel h3{margin:0 0 6px;font-size:18px}.panel .m{font-size:13px}
+.note{margin-top:12px;font-size:13px;color:#8fb8cc;line-height:1.7}
+</style></head><body>
+<div class="top">
+ <div><div class="m"><a href="/">MAT-EYE</a> › 원소재 시세 › <b class="c">수지 국가별 단가</b></div><h1>플라스틱 수지 × 국가별 단가</h1></div>
+ <div class="sys" id="sys">불러오는 중…</div>
+</div>
+<div class="bar">
+ <div class="kpis" id="kpis"></div>
+ <div class="f" id="filters">
+  <button data-f="all" class="on">전체</button><button data-f="범용">범용</button><button data-f="특수">특수</button>
+  <button data-u="usd" class="on u">USD/kg</button><button data-u="krw" class="u">원/kg</button>
+  <a class="x" href="/api/resin.csv">엑셀 받기 ↓</a><a href="/">← 첫 화면</a>
+ </div>
+</div>
+<div class="warn" id="warn" style="display:none"></div>
+<table><thead id="th"></thead><tbody id="tb"></tbody></table>
+<div class="panel" id="panel"><h3 id="pt"></h3><div class="m" id="pm"></div><svg id="chart" width="100%" height="190"></svg></div>
+<div class="note">
+ [계산] 수입 단가(USD/kg) = 그 달 그 나라에서 들어온 수입금액(USD) ÷ 수입중량(kg) · 한국 수출 단가 = 모든 나라로 나간 수출금액 합 ÷ 수출중량 합 · 원/kg = USD/kg × USD/KRW(지금 환율)<br>
+ [계산] 중국 현물 USD/kg = CNY/t ÷ USD/CNY ÷ 1,000 · 변동(%) = (최근 ÷ 직전 − 1) × 100 (중국 현물은 약 1개월 전, 수입·수출 단가는 전월) · 색: +3% 이상 붉음 · +1% 이상 노랑 · −3% 이하 파랑<br>
+ [추정] 중국 현물은 중국 내수 거래가(부가세 13% 포함으로 알려짐)라 수입 단가(CIF, 세금 없음)보다 높게 보일 수 있습니다. 방향 비교용으로 보세요.<br>
+ [확인 필요] 「소량」은 그 달 수입이 1톤 미만이라 단가가 튈 수 있습니다. 주황 「특수」 수지는 품목번호가 다른 수지와 섞여 있어 실제 구매 단가와 차이가 큽니다(실제 단가 연결은 다음 단계).
+</div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let T=null,F="all",U="usd",SEL=null;
+const cls=c=>c==null?"":c>=3?"up3":c>=1?"up1":c<=-3?"dn3":"";
+const ar=c=>c==null?"":(c>=0?"▲":"▼")+Math.abs(c).toFixed(1)+"%";
+const val=v=>v==null?"–":U==="usd"?v.toFixed(2):T.usdkrw?Math.round(v*T.usdkrw).toLocaleString("ko-KR"):"–";
+const ym=p=>p&&p.length===6?p.slice(0,4)+"."+p.slice(4):p||"";
+function draw(){
+ const C=T.columns,R=T.rows.filter(r=>F==="all"||r.kind===F||(F==="범용"&&r.kind==="참고"));
+ document.getElementById("sys").innerHTML=`SYS ▸ RESIN GRID<br>USD/CNY ${T.usdcny?.toFixed(3)??"–"} · USD/KRW ${T.usdkrw?.toFixed(1)??"–"}<br>수입 통계 ${T.import_updated??"아직 없음"}`;
+ const all=T.rows.flatMap(r=>Object.values(r.cells)).filter(c=>c.value!=null);
+ const k=(t,v,c,e)=>`<div class="k"><small>${t}</small><b class="${c||""}">${v}</b><small>${e||""}</small></div>`;
+ const up=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>c.change>=3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
+ const dn=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>c.change<=-3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
+ document.getElementById("kpis").innerHTML=k("수지 종류",T.rows.length,"c")+k("값 있는 칸",all.length+" / "+T.rows.length*C.length,"c")+k("+3% 이상 오름",up.length,"st-up3",up.slice(0,3).join(" · "))+k("−3% 이하 내림 · 인하 근거",dn.length,"st-dn3",dn.slice(0,3).join(" · "));
+ const w=document.getElementById("warn");
+ if(!T.has_key){w.style.display="block";w.innerHTML="<b>국가별 수입 단가는 API 키를 넣으면 채워집니다.</b> 지금은 「중국 현물」 칸만 값이 있습니다. 공공데이터포털에서 「관세청_품목별 국가별 수출입실적(GW)」 활용 신청 → 받은 일반 인증키를 <code>mat-eye/.env</code> 에 <code>DATA_GO_KR_KEY=키</code> 한 줄로 저장 → MAT-EYE 를 다시 켜면 됩니다.";}
+ else if(!T.has_import){w.style.display="block";w.innerHTML="<b>API 키는 있는데 아직 수입 통계를 받지 못했습니다.</b> <button onclick='fetchNow(this)'>지금 받기</button> <span id='fm'></span>";}
+ else w.style.display="none";
+ document.getElementById("th").innerHTML=`<tr><th class="l">수지 · 쓰는 부품</th>${C.map(c=>`<th>${esc(c.name)}<small>${esc(c.sub)}</small></th>`).join("")}</tr>`;
+ document.getElementById("tb").innerHTML=R.map(r=>`<tr><td class="p"><b>${esc(r.name)}</b><span class="kind ${esc(r.kind)}">${esc(r.kind)}</span><small>${esc(r.parts)} · HS ${esc(r.hs)}${r.hs_check?" (확인 필요)":""}</small></td>${C.map(c=>{const x=r.cells[c.code]||{};
+   if(x.value==null)return `<td class="none" title="${esc(x.memo||"")}">–</td>`;
+   const id=r.id+"|"+c.code;
+   return `<td class="v ${cls(x.change)} ${SEL===id?"sel":""}" data-id="${id}"><b>${val(x.value)}</b>${x.small?'<span class="sm">소량</span>':""}<small class="st-${cls(x.change)||"flat"}">${ar(x.change)||"&nbsp;"}</small><small class="m">${esc(ym(x.period))}</small></td>`}).join("")}</tr>`).join("");
+ document.querySelectorAll("td.v").forEach(td=>td.onclick=()=>{SEL=td.dataset.id;draw();detail()});
+}
+function detail(){
+ if(!SEL)return;const [rid,code]=SEL.split("|"),r=T.rows.find(x=>x.id===rid),x=r?.cells[code],c=T.columns.find(y=>y.code===code);
+ if(!x||x.value==null)return;
+ const P=document.getElementById("panel");P.style.display="block";
+ document.getElementById("pt").innerHTML=`<span class="c">${esc(r.name)}</span> · ${esc(c.name)} <span class="m" style="font-size:14px">${esc(x.basis)}</span>`;
+ document.getElementById("pm").innerHTML=`최근 ${esc(ym(x.period))} <b>${val(x.value)} ${U==="usd"?"USD/kg":"원/kg"}</b>${x.raw?` (${esc(x.raw)})`:""} · 직전 ${val(x.prev)} · 변동 <span class="st-${cls(x.change)||"flat"}">${ar(x.change)||"–"}</span>${x.kg!=null?` · 물량 ${Math.round(x.kg/1000).toLocaleString("ko-KR")} t`:""} · 출처 ${/^https?:/.test(x.source)?`<a href="${esc(x.source)}" target="_blank">${esc(x.source)}</a>`:esc(x.source)}`;
+ const s=x.series||[],svg=document.getElementById("chart"),W=svg.clientWidth||1000,H=190,p=36;
+ if(s.length<2){svg.innerHTML=`<text x="10" y="40" fill="#8fb8cc" font-size="13">추이는 값이 2개 이상 쌓이면 그려집니다.</text>`;return}
+ const vs=s.map(a=>a[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||mx*.05||1;
+ const X=i=>p+i*(W-2*p)/(s.length-1),Y=v=>H-26-(v-mn)/rg*(H-56);
+ svg.innerHTML=`<polyline fill="none" stroke="#4fe3ff" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #4fe3ff)" points="${s.map((a,i)=>X(i)+","+Y(a[1])).join(" ")}"/>`+
+  s.map((a,i)=>`<circle cx="${X(i)}" cy="${Y(a[1])}" r="3.5" fill="#e9fbff"/><text x="${X(i)}" y="${Y(a[1])-8}" fill="#b9dcec" font-size="11" text-anchor="middle">${val(a[1])}</text><text x="${X(i)}" y="${H-6}" fill="#8fb8cc" font-size="11" text-anchor="middle">${esc(ym(a[0]))}</text>`).join("");
+}
+async function fetchNow(b){b.disabled=true;document.getElementById("fm").textContent="받는 중… (1분쯤)";
+ try{const r=await (await fetch("/api/resin/fetch",{method:"POST"})).json();document.getElementById("fm").textContent=r.msg;load()}catch(e){document.getElementById("fm").textContent="실패: "+e}}
+document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{
+ if(b.dataset.f){F=b.dataset.f;document.querySelectorAll("#filters button[data-f]").forEach(x=>x.classList.toggle("on",x===b))}
+ else{U=b.dataset.u;document.querySelectorAll("#filters button.u").forEach(x=>x.classList.toggle("on",x===b))}
+ draw();detail()});
+async function load(){try{T=await (await fetch("/api/resin",{cache:"no-store"})).json();draw();detail()}catch(e){document.getElementById("sys").textContent="서버 연결 실패 — run.bat 이 켜져 있는지 확인"}}
+load();setInterval(load,300000);
+</script>
+</body></html>

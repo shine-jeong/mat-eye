@@ -1,0 +1,35 @@
+# MAT-EYE 웹판 — 30분마다 시세·뉴스를 받아 GitHub Pages 에 올린다
+name: MAT-EYE 갱신·배포
+on:
+  schedule:
+    - cron: "7,37 * * * *"     # 30분마다(GitHub 사정으로 몇 분 늦을 수 있음)
+  workflow_dispatch:            # Actions 화면에서 [Run workflow] 로 바로 갱신
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    env:
+      TZ: Asia/Seoul            # 화면의 '최종 갱신' 시각을 한국 시간으로
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -X utf8 tools/build_static.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: dep
+        uses: actions/deploy-pages@v4
