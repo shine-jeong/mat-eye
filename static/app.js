@@ -263,9 +263,9 @@ function applyItems(s) {
 function applyCheck(s) {
   const items = applyItems(s), seen = seenSet(), fresh = items.filter((i) => !seen.has(i.key));
   $("applyCnt").textContent = items.length;
-  $("applyBtn").style.display = items.length ? "block" : "none";
+  $("applyBtn").style.display = items.length ? "flex" : "none";
   $("applyBtn").classList.toggle("new", fresh.length > 0);
-  if (fresh.length && !$("applyPop").classList.contains("show")) showApply(items, seen);
+  // 팝업은 자동으로 띄우지 않는다 — 왼쪽 CHECK 표시가 깜빡이고, 누르면 목록이 열린다
 }
 function showApply(items, seen) {
   items = items || applyItems(SNAP || {}); seen = seen || seenSet();
