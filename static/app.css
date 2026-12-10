@@ -147,8 +147,20 @@ svg.map{position:absolute;left:0;top:0;z-index:2}
 .applyBtn:hover{box-shadow:0 0 10px rgba(255,181,71,.5)}
 .applyBtn.new{animation:blinkA 1s ease-in-out infinite}
 @keyframes blinkA{50%{border-color:#ffb547;color:#fff}}
-.applyPop{position:absolute;left:50%;top:110px;transform:translateX(-50%);width:760px;max-height:620px;overflow:auto;z-index:500;display:none;padding:18px 22px;
- background:#04121f;border:1px solid #ffb547;box-shadow:0 0 30px rgba(255,181,71,.35)}
+.applyPop{position:absolute;left:14px;top:96px;width:560px;max-height:calc(100% - 150px);overflow:auto;z-index:500;display:none;padding:0 0 12px;
+ background:#04121f;border:1px solid #ffb547;border-left:5px solid #ffb547;box-shadow:0 0 30px rgba(255,181,71,.35);animation:slideL .35s ease-out}
+@keyframes slideL{from{transform:translateX(-40px)}to{transform:none}}
+.applyPop .hd{position:sticky;top:0;z-index:2;background:linear-gradient(90deg,#3a2606,#0a1b2a 70%);padding:12px 40px 10px 16px;border-bottom:1px solid #8a6a2a}
+.applyPop .chk{display:inline-block;font:900 12px/1 Consolas,monospace;letter-spacing:2px;color:#04121f;background:#ffb547;padding:4px 8px;margin-right:8px;animation:blinkC 1.2s ease-in-out infinite}
+@keyframes blinkC{50%{background:#ffe2a8;box-shadow:0 0 12px #ffb547}}
+.applyPop .rv{display:inline-block;font-size:12px;font-weight:800;color:#ffb547;border:1px solid #ffb547;padding:2px 7px}
+.applyPop .why0{margin-top:7px;font-size:13px;color:#d6ecf5;line-height:1.5}
+.applyPop .why0 b{color:#ffd27a}
+.applyPop .bd{padding:0 16px}
+.applyPop .no{font:800 11px Consolas,monospace;color:#ffb547;margin-right:6px}
+.applyPop .tag{font-size:11px;font-weight:800;color:#ffd27a;border:1px solid #8a6a2a;padding:0 5px;margin-left:4px}
+.applyPop .wy{font-size:12px;color:#9cc8dc;margin-top:2px}
+.applyPop .wy b{color:#4fe3ff;font-weight:700}
 .applyPop.show{display:block}
 .applyPop h3{margin:0 0 4px;font-size:18px;color:#ffd27a}
 .applyPop .x{position:absolute;right:12px;top:8px;cursor:pointer;color:#9cc8dc;font-size:20px}
@@ -159,5 +171,5 @@ svg.map{position:absolute;left:0;top:0;z-index:2}
 .applyPop a{color:#e4f7ff}
 .applyPop .act{color:#ffd27a;font-size:13px;margin-top:3px}
 .applyPop .mut{font-size:12px}
-.applyPop .ft{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.applyPop .ft{margin:10px 16px 0;display:flex;justify-content:space-between;align-items:center}
 .applyPop button{background:transparent;border:1px solid #ffb547;color:#ffd27a;font:13px "Malgun Gothic";padding:4px 14px;cursor:pointer}

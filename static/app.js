@@ -271,11 +271,15 @@ function showApply(items, seen) {
   items = items || applyItems(SNAP || {}); seen = seen || seenSet();
   const nNew = items.filter((i) => !seen.has(i.key)).length;
   const p = $("applyPop");
-  p.innerHTML = `<span class="x" id="applyX">✕</span><h3>💡 우리 회사 적용 후보 ${items.length}건${nNew ? ` · 새 것 ${nNew}` : ""}</h3>` +
-    (items.map((i) => `<div class="it ${seen.has(i.key) ? "" : "nw0"}"><span class="ty ${i.type === "전시회" ? "ex" : ""}">${i.type}</span>` +
+  const nEx = items.filter((i) => i.type === "전시회").length, nNews = items.length - nEx;
+  const tagOf = (act) => (act || "").split(" — ")[0] || "검토";
+  p.innerHTML = `<span class="x" id="applyX">✕</span>` +
+    `<div class="hd"><span class="chk">CHECK</span><span class="rv">검토 요청 ${items.length}건${nNew ? ` · 새 것 ${nNew}` : ""}</span>` +
+    `<div class="why0"><b>왜 떴나요?</b> 새로 받은 원소재 소식${nNews ? ` ${nNews}건` : ""}${nEx ? `·전시회 ${nEx}건` : ""}이 <b>휴롬 부품 재질</b>(구리·PC·ABS·스테인리스·희토류·펄프 등)과 관련 있고 영향 점수가 높아, 구매 담당 <b>검토가 필요</b>합니다.</div></div><div class="bd">` +
+    (items.map((i, k) => `<div class="it ${seen.has(i.key) ? "" : "nw0"}"><span class="no">CHECK ${String(k + 1).padStart(2, "0")}</span><span class="ty ${i.type === "전시회" ? "ex" : ""}">${i.type}</span>` +
       (i.link ? `<a href="${esc(i.link)}" target="_blank">${esc(i.title)}</a>` : esc(i.title)) +
-      ` <span class="mut">${esc(i.sub)} · 점수 ${i.score}</span><div class="act">▶ ${esc(i.act)}</div><div class="mut">왜: ${esc((i.why || []).join(" · "))}</div></div>`).join("") || `<div class="mut">지금은 적용 후보가 없어요.</div>`) +
-    `<div class="ft"><span class="mut">[추정] 제목 낱말·점수 규칙으로 고른 후보입니다. 적용 여부는 담당자가 판단합니다.</span><button id="applyOk">확인</button></div>`;
+      `<span class="tag">☐ ${esc(tagOf(i.act))}</span> <span class="mut">${esc(i.sub)} · 점수 ${i.score}</span><div class="act">▶ 할 일: ${esc(i.act)}</div><div class="wy"><b>🔎 근거</b> ${esc((i.why || []).join(" · "))}</div></div>`).join("") || `<div class="mut">지금은 검토할 후보가 없어요.</div>`) +
+    `</div><div class="ft"><span class="mut">[추정] 제목 낱말·점수 규칙으로 고른 후보입니다. 적용 여부는 담당자가 판단합니다.</span><button id="applyOk">검토 확인</button></div>`;
   p.classList.add("show");
   const close = () => { localStorage.setItem(SEEN_KEY, JSON.stringify(items.map((i) => i.key).concat([...seen]).slice(-300))); p.classList.remove("show"); $("applyBtn").classList.remove("new"); };
   $("applyOk").onclick = close; $("applyX").onclick = close;
