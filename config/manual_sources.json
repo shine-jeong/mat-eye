@@ -1,0 +1,113 @@
+{
+ "_설명": "수기 지표별 공개 출처. 주간 예약이 url 의 최신값을 읽어 data/manual.csv 와 manual_weekly_log.csv 를 채운다. url 이 비어 있으면 월간 점검이 찾아서 채운다. 2026-12-14 FRIDAY.",
+ "items": [
+  {
+   "id": "pta",
+   "url": "https://www.sunsirs.com/uk/prodetail-356.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "meg",
+   "url": "https://www.sunsirs.com/uk/prodetail-222.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "styrene",
+   "url": "https://www.sunsirs.com/uk/prodetail-168.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "benzene",
+   "url": "https://www.sunsirs.com/uk/prodetail-120.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "silicon",
+   "url": "https://www.sunsirs.com/uk/prodetail-238.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "nickel",
+   "url": "https://www.sunsirs.com/uk/prodetail-432.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "pc",
+   "url": "https://www.sunsirs.com/uk/prodetail-172.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "pa66",
+   "url": "https://www.sunsirs.com/uk/prodetail-1224.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "pvc",
+   "url": "",
+   "site": "SunSirs 목록 sectors-15 의 'PVC'",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "pp",
+   "url": "",
+   "site": "SunSirs 목록 sectors-15 의 'PP'",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "methanol",
+   "url": "",
+   "site": "SunSirs 목록 sectors-15 의 'Methanol'",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "tin",
+   "url": "",
+   "site": "SunSirs 목록 sectors-15 의 'Tin ingot'",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "bpa",
+   "url": "",
+   "site": "찾기: SunSirs 'Bisphenol A' 또는 대체 공개 출처",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "ndpr",
+   "url": "",
+   "site": "찾기: 공개 NdPr 산화물 현물(SMM 공개분 · SunSirs 희토류)",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "chrome",
+   "url": "",
+   "site": "찾기: 크롬광 공개 시세",
+   "unit": "USD/t"
+  },
+  {
+   "id": "naphtha",
+   "url": "",
+   "site": "찾기: 한국석유공사 페트로넷 국제 나프타",
+   "unit": "USD/t"
+  },
+  {
+   "id": "pulp",
+   "url": "",
+   "site": "찾기: 펄프 BHKP 공개 시세",
+   "unit": "USD/t"
+  },
+  {
+   "id": "scfi",
+   "url": "",
+   "site": "찾기: 상하이항운교역소 SCFI 공개 지수",
+   "unit": "pt"
+  }
+ ]
+}
