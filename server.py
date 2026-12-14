@@ -98,6 +98,64 @@ def fetch_yahoo(ticker: str) -> dict:
     return {"last": float(last), "first": float(closes[0]), "series": [round(c, 4) for c in closes[-20:]]}
 
 
+HIST_DIR = DATA / "history"
+HIST_TTL_SEC = 12 * 3600       # 월별 장기 기록은 12시간에 한 번만 새로 받는다
+
+
+def fetch_yahoo_history(ticker: str) -> list[list]:
+    """최대 10년 월별 종가. 반환: [["2016-01", 값], ...] (빈 달은 뺀다)"""
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?range=10y&interval=1mo"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+        res = json.load(r)["chart"]["result"][0]
+    out = {}
+    for ts, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0]["close"]):
+        if c is not None:
+            out[datetime.utcfromtimestamp(ts).strftime("%Y-%m")] = float(c)   # 같은 달이 두 번이면 뒤(최신) 값
+    return [[k, v] for k, v in sorted(out.items())]
+
+
+def manual_history(iid: str) -> list[list]:
+    """수기 지표: data/manual_weekly_log.csv 의 기록을 달마다 마지막 값으로 묶는다."""
+    rows = read_csv(DATA / "manual_weekly_log.csv") if (DATA / "manual_weekly_log.csv").exists() else []
+    out = {}
+    for r in sorted(rows, key=lambda r: r.get("price_date", "")):
+        if r.get("id", "").strip() == iid and to_float(r.get("value")) is not None and r.get("price_date"):
+            out[r["price_date"][:7]] = to_float(r["value"])
+    return [[k, v] for k, v in sorted(out.items())]
+
+
+def history(iid: str) -> dict:
+    """지표 하나의 월별 기록(그래프용). 실패하면 마지막으로 받아 둔 파일을 쓴다."""
+    inds = {i["id"]: i for i in load_json("indicators.json")}
+    if iid not in inds:
+        raise KeyError(iid)
+    ind, src = inds[iid], inds[iid]["src"]
+    HIST_DIR.mkdir(parents=True, exist_ok=True)
+    cache = HIST_DIR / f"{iid}.json"
+    if cache.exists() and time.time() - cache.stat().st_mtime < HIST_TTL_SEC:
+        return json.loads(cache.read_text(encoding="utf-8"))
+    try:
+        if src["type"] == "yahoo":
+            f = src.get("factor", 1)
+            pts, source = [[m, round(v * f, 4)] for m, v in fetch_yahoo_history(src["ticker"])], f"Yahoo {src['ticker']} 월말 종가"
+        elif src["type"] == "ratio":
+            a, b = dict(history(src["num"])["points"]), dict(history(src["den"])["points"])
+            pts, source = [[m, round(a[m] / b[m], 4)] for m in sorted(a) if m in b and b[m]], "계산 USD/KRW ÷ USD/CNY"
+        else:
+            pts, source = manual_history(iid), "수기 주간 기록(data/manual_weekly_log.csv)"
+        out = {"id": iid, "name": ind.get("name"), "unit": ind.get("unit"), "source": source,
+               "auto": src["type"] != "manual", "points": pts, "at": datetime.now().isoformat(timespec="seconds")}
+        cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        return out
+    except Exception as e:
+        log.warning("장기 기록 실패 %s: %s", iid, e)
+        if cache.exists():
+            out = json.loads(cache.read_text(encoding="utf-8"))
+            out["stale"] = True
+            return out
+        return {"id": iid, "name": ind.get("name"), "unit": ind.get("unit"), "source": "", "points": [], "error": str(e)}
+
+
 def collect_market() -> dict:
     inds = load_json("indicators.json")
     manual = {r["id"].strip(): r for r in read_csv(DATA / "manual.csv") if r.get("id")}
@@ -451,6 +509,14 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(resin_table())
         if path == "/api/resin.csv":
             return self._csv(resin.to_csv_rows(resin_table()), f"MAT-EYE_resin_{date.today():%Y%m%d}.csv")
+        if path == "/api/history":
+            iid = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("id", [""])[0]
+            try:
+                return self._json(history(iid))
+            except KeyError:
+                return self._json({"error": "모르는 지표"}, 404)
+        if path == "/market":
+            self.path = "/market.html"
         if path == "/detail":
             self.path = "/detail.html"
         if path == "/resin":

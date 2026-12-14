@@ -33,6 +33,9 @@ REWRITE = [
     ('"/api/resin.csv"', '"api/resin.csv"'),
     ('href="/detail"', 'href="detail.html"'),
     ('href="/resin"', 'href="resin.html"'),
+    ('href="/market"', 'href="market.html"'),
+    ('"/api/history?id="+', '"api/history/"+'),
+    ('+"&json=1"', '+".json"'),
     ('href="/"', 'href="index.html"'),
     ("사내 PC 안에서만 작동", "브라우저 안에서만 작동"),
     ("run.bat 이 켜져 있는지 확인", "잠시 뒤 새로고침"),
@@ -78,6 +81,9 @@ def main():
     API.mkdir(parents=True, exist_ok=True)
     (API / "snapshot.json").write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
     (API / "resin.json").write_text(json.dumps(resin_t, ensure_ascii=False), encoding="utf-8")
+    (API / "history").mkdir(exist_ok=True)
+    for i in snap["indicators"]:          # 원소재 시세 탐색(market.html) 그래프용 월별 기록
+        (API / "history" / f"{i['id']}.json").write_text(json.dumps(server.history(i["id"]), ensure_ascii=False), encoding="utf-8")
     (API / "resin_fetch.json").write_text(json.dumps({"ok": True, "msg": "웹 버전은 30분마다 자동으로 새 값을 받습니다"}, ensure_ascii=False), encoding="utf-8")
     (API / "parts.csv").write_bytes(csv_bytes(parts_rows(snap)))
     (API / "resin.csv").write_bytes(csv_bytes(server.resin.to_csv_rows(resin_t)))

@@ -1,0 +1,243 @@
+<!doctype html><html lang="ko"><head><link rel="icon" href="mat-eye.ico"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAT-EYE · 원소재 시세 탐색</title>
+<!-- 원소재 시세 탐색 (2026-12-14): 지표별 연도 추이 + 6개월 추세 전망.
+     데이터: /api/history?id=<지표> (자동 지표 = Yahoo 월말 종가 최대 10년, 수기 지표 = 주간 기록).
+     전망 계산은 이 파일 안 forecast() 하나 — 계산식은 화면 아래 [계산] 칸과 같다. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e4f7ff;font-family:"Bahnschrift","Malgun Gothic",sans-serif;background:radial-gradient(ellipse at 70% 0%,#0f3352 0%,#061a2c 55%,#030c18 100%) fixed;padding:18px 24px 60px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(79,227,255,.03) 0 1px,transparent 1px 3px)}
+.c{color:#4fe3ff;text-shadow:0 0 8px rgba(79,227,255,.6)}.m{color:#8fb8cc}
+a{color:#4fe3ff}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+h1{margin:6px 0 0;font-size:32px;font-weight:900;text-shadow:0 0 14px rgba(79,227,255,.4)}
+.sys{font:12px Consolas,"Malgun Gothic",monospace;color:#7fd9f5;text-align:right;line-height:1.6}
+.wrap{display:grid;grid-template-columns:290px 1fr;gap:16px;margin-top:14px}
+.panel{background:rgba(6,28,48,.72);border:1px solid rgba(79,227,255,.45);box-shadow:0 0 22px rgba(79,227,255,.12)}
+.list{max-height:calc(100vh - 120px);overflow:auto}
+.list input{width:100%;padding:10px 12px;background:rgba(8,40,64,.8);border:0;border-bottom:1px solid #2a7aa3;color:#e4f7ff;font:14px inherit;outline:0}
+.grp{font-size:12px;letter-spacing:2px;color:#4fe3ff;padding:10px 12px 4px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:7px 12px;cursor:pointer;border-left:3px solid transparent;font-size:14px}
+.it:hover{background:rgba(79,227,255,.07)}.it.on{border-left-color:#4fe3ff;background:rgba(79,227,255,.13)}
+.it small{color:#8fb8cc;font-size:12px;white-space:nowrap}
+.ex{font-size:10.5px;border:1px solid #8fb8cc;color:#8fb8cc;padding:0 3px;margin-left:4px}
+.up{color:#ff8f80}.dn{color:#6fe8ff}.fl{color:#b9dcec}
+.main{padding:14px 18px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.head h2{margin:0;font-size:26px}.head .src{font-size:12.5px;color:#8fb8cc;margin-top:4px}
+.f{display:flex;gap:6px;flex-wrap:wrap}
+.f button,.f a{border:1px solid #2a7aa3;padding:6px 12px;font-size:13px;background:rgba(6,28,48,.6);color:#e4f7ff;cursor:pointer;text-decoration:none;font-family:inherit}
+.f .on{border-color:#4fe3ff;color:#4fe3ff;box-shadow:0 0 10px rgba(79,227,255,.35)}
+.f .x{background:#4fe3ff;color:#021018;font-weight:800;border-color:#4fe3ff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.k{padding:8px 12px;border:1px solid rgba(79,227,255,.35);background:rgba(3,18,32,.6)}
+.k small{font-size:12px;color:#b9dcec;display:block}.k b{display:block;font-size:22px;margin-top:2px}.k i{font-style:normal;font-size:12px;color:#8fb8cc}
+.tag{font-size:11px;border:1px solid #f2c14a;color:#f2c14a;padding:0 4px;margin-left:6px;vertical-align:2px}
+.cap{font-size:13px;letter-spacing:2px;font-weight:800;margin:14px 0 6px;color:#4fe3ff}.cap small{letter-spacing:0;font-weight:400;color:#9cc8dc;margin-left:8px}
+.chart{position:relative}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px "Bahnschrift","Malgun Gothic",sans-serif;fill:#9cc8dc}
+.tip{position:absolute;pointer-events:none;background:rgba(2,14,26,.95);border:1px solid #4fe3ff;padding:7px 10px;font-size:13px;line-height:1.5;white-space:nowrap;display:none;z-index:3;box-shadow:0 0 12px rgba(79,227,255,.35)}
+.leg{display:flex;gap:16px;font-size:12.5px;color:#b9dcec;margin:2px 0 4px}
+.leg span:before{content:"";display:inline-block;width:18px;height:0;border-top:2px solid #4fe3ff;vertical-align:4px;margin-right:6px}
+.leg .fc:before{border-top:2px dashed #f2c14a}.leg .bd:before{height:10px;border:0;background:rgba(242,193,74,.22);vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:12px;color:#4fe3ff;text-align:right;padding:6px 10px;border-bottom:1px solid #2a7aa3}th:first-child,td:first-child{text-align:left}
+td{padding:5px 10px;border-bottom:1px solid #14405c;text-align:right;font-variant-numeric:tabular-nums}
+.note{margin-top:12px;font-size:12.5px;color:#8fb8cc;line-height:1.75}
+.empty{padding:40px;text-align:center;color:#8fb8cc;line-height:1.8}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div class="top">
+ <div><div class="m"><a href="/">MAT-EYE</a> › <b class="c">원소재 시세 탐색</b></div><h1>원소재별 연도 추이 · 6개월 전망</h1></div>
+ <div class="sys" id="sys">불러오는 중…</div>
+</div>
+<div class="wrap">
+ <div class="panel list"><input id="q" placeholder="지표 찾기 (예: 구리, PTA)"><div id="list"></div></div>
+ <div class="panel main" id="main"><div class="empty">왼쪽에서 원소재를 고르세요.</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const fmt=v=>v==null||isNaN(v)?"–":Math.abs(v)>=1000?v.toLocaleString("ko-KR",{maximumFractionDigits:0}):Math.abs(v)>=10?v.toLocaleString("ko-KR",{maximumFractionDigits:1}):v.toLocaleString("ko-KR",{maximumFractionDigits:3});
+const pct=c=>c==null||isNaN(c)?"–":(c>=0?"▲":"▼")+Math.abs(c).toFixed(1)+"%";
+const cls=c=>c==null?"fl":c>=1?"up":c<=-1?"dn":"fl";
+const H=7; // 전망 개월 수
+let S=null, cur=null, D=null, RANGE=120;
+
+/* ---------- 6개월 추세 전망 [추정] ----------
+   1) 최근 최대 24개월 월말 값의 자연로그 ln(P)에 직선을 맞춘다(최소제곱) → 월 기울기 b
+   2) 전망값 = 마지막 실제 값 × e^(b × h)   (h = 1~6개월 뒤)
+   3) 범위(80%) = 전망값 × e^(±1.28 × σ × √h),  σ = 같은 기간 월간 로그 변화의 표준편차
+   4) 연 환산 추세(%) = (e^(12b) − 1) × 100 → +3% 이상 상승 · −3% 이하 하락 · 그 사이 보합
+   5) 최근 3개월 변화가 추세와 반대로 ±5% 넘게 움직였으면 「방향 엇갈림」
+   12개월 미만 기록이면 전망하지 않는다. */
+function forecast(pts){
+  const n=Math.min(24,pts.length); if(pts.length<12) return null;
+  const w=pts.slice(-n), y=w.map(p=>Math.log(p[1])), x=y.map((_,i)=>i);
+  const mx=x.reduce((a,b)=>a+b)/n, my=y.reduce((a,b)=>a+b)/n;
+  let sxy=0,sxx=0; x.forEach((xi,i)=>{sxy+=(xi-mx)*(y[i]-my);sxx+=(xi-mx)**2});
+  const b=sxy/sxx, d=y.slice(1).map((v,i)=>v-y[i]), md=d.reduce((a,c)=>a+c,0)/d.length;
+  const sd=Math.sqrt(d.reduce((a,c)=>a+(c-md)**2,0)/(d.length-1));
+  const last=pts[pts.length-1], out=[];
+  let [yy,mm]=last[0].split("-").map(Number);
+  for(let h=1;h<H;h++){mm++;if(mm>12){mm=1;yy++}
+    const v=last[1]*Math.exp(b*h), e=1.28*sd*Math.sqrt(h);
+    out.push({m:`${yy}-${String(mm).padStart(2,"0")}`,v,lo:v*Math.exp(-e),hi:v*Math.exp(e),h});}
+  const yr=(Math.exp(12*b)-1)*100, r3=pts.length>3?(last[1]/pts[pts.length-4][1]-1)*100:0;
+  // 5) 최근 3개월 변화(r3)가 장기 추세와 반대로 크게(±5% 넘게) 움직였으면 「엇갈림」 — 추세가 꺾이는 중일 수 있다
+  let dir=yr>=3?"상승":yr<=-3?"하락":"보합";
+  if((dir==="상승"&&r3<=-5)||(dir==="하락"&&r3>=5)) dir="엇갈림";
+  return {pts:out,b,sd,n,yr,r3,dir};
+}
+
+function years(pts){
+  const g={}; pts.forEach(([m,v])=>{const y=m.slice(0,4);(g[y]=g[y]||[]).push(v)});
+  const ys=Object.keys(g).sort(); return ys.map((y,i)=>{const a=g[y],avg=a.reduce((s,v)=>s+v,0)/a.length;
+    const pv=i?g[ys[i-1]]:null, pavg=pv?pv.reduce((s,v)=>s+v,0)/pv.length:null;
+    return {y,avg,min:Math.min(...a),max:Math.max(...a),n:a.length,yoy:pavg?(avg/pavg-1)*100:null}});
+}
+
+/* ---------- 왼쪽 목록 ---------- */
+function drawList(){
+  const q=$("q").value.trim().toLowerCase(), vis=S.indicators.filter(i=>!i.hidden&&(!q||(i.name+i.short+i.id).toLowerCase().includes(q)));
+  const gs=[...new Set(vis.map(i=>i.group||"기타"))];
+  $("list").innerHTML=gs.map(g=>`<div class="grp">${esc(g)}</div>`+vis.filter(i=>(i.group||"기타")===g).map(i=>
+    `<div class="it${cur===i.id?" on":""}" data-id="${i.id}"><span>${esc(i.name)}${i.sample?'<span class="ex">예시</span>':""}</span><small><span class="${cls(i.change)}">${pct(i.change)}</span></small></div>`).join("")).join("");
+  document.querySelectorAll(".it").forEach(e=>e.onclick=()=>pick(e.dataset.id));
+}
+
+async function pick(id){
+  cur=id; drawList(); history.replaceState(null,"","?id="+id);
+  $("main").innerHTML='<div class="empty">기록 불러오는 중…</div>';
+  try{ D=await (await fetch("/api/history?id="+encodeURIComponent(id)+"&json=1",{cache:"no-store"})).json(); }
+  catch(e){ $("main").innerHTML='<div class="empty">기록을 못 불러왔습니다 — 잠시 뒤 다시 눌러 주세요.</div>'; return; }
+  drawMain();
+}
+
+/* ---------- 오른쪽 본문 ---------- */
+function drawMain(){
+  const ind=S.indicators.find(i=>i.id===cur)||{}, all=(D.points||[]).filter(p=>p[1]>0);
+  if(all.length<2){
+    $("main").innerHTML=`<div class="head"><div><h2>${esc(ind.name)}</h2><div class="src">${esc(D.source||ind.source||"")}</div></div></div>
+    <div class="empty">아직 쌓인 기록이 ${all.length}개월뿐이라 추이 그래프를 그릴 수 없습니다.<br>
+    ${ind.auto?"자동 지표인데 기록을 못 받았습니다 — 인터넷 연결을 확인해 주세요.":"수기 지표는 매주 기록이 쌓이며, 12개월이 차면 전망도 나옵니다."}<br>
+    현재 값: <b>${fmt(ind.value)}</b> ${esc(ind.unit)} ${ind.sample?'<span class="ex">예시값</span>':""}</div>`; return;}
+  const F=forecast(all), Y=years(all), last=all[all.length-1];
+  const ago=all.find(p=>p[0]===`${+last[0].slice(0,4)-1}${last[0].slice(4)}`);
+  const hi=all.reduce((a,p)=>p[1]>a[1]?p:a), lo=all.reduce((a,p)=>p[1]<a[1]?p:a);
+  const f6=F?F.pts[F.pts.length-1]:null;
+  $("main").innerHTML=`
+  <div class="head"><div><h2>${esc(ind.name)} <small class="m" style="font-size:14px">${esc(D.unit||ind.unit)}</small></h2>
+    <div class="src">출처 ${esc(D.source)} · 기록 ${all[0][0]} ~ ${last[0]} (${all.length}개월)${D.stale?" · ⚠ 최신 받기 실패, 지난 기록":""}</div></div>
+    <div class="f" id="rng">${[[12,"1년"],[36,"3년"],[60,"5년"],[120,"10년"]].map(([n,t])=>`<button data-n="${n}" class="${RANGE===n?"on":""}">${t}</button>`).join("")}
+    <a class="x" id="dl">엑셀 받기 ↓</a></div></div>
+  <div class="kpis">
+    <div class="k"><small>현재 (${esc(ind.note||last[0])})</small><b>${fmt(ind.value??last[1])}</b><i>월 변동 <span class="${cls(ind.change)}">${pct(ind.change)}</span></i></div>
+    <div class="k"><small>1년 전 대비 (${ago?ago[0]:"–"})</small><b class="${ago?cls((last[1]/ago[1]-1)*100):""}">${ago?pct((last[1]/ago[1]-1)*100):"–"}</b><i>${ago?fmt(ago[1])+" → "+fmt(last[1]):"기록 1년 미만"}</i></div>
+    <div class="k"><small>기간 최고 · 최저</small><b style="font-size:17px">${fmt(hi[1])} <i>${hi[0]}</i></b><b style="font-size:17px">${fmt(lo[1])} <i>${lo[0]}</i></b></div>
+    <div class="k"><small>6개월 뒤 전망 <span class="tag">추정</span></small>${F?`<b class="${F.dir==="상승"?"up":F.dir==="하락"?"dn":"fl"}">${F.dir==="엇갈림"?"방향 엇갈림":F.dir+" "+fmt(f6.v)}</b><i>${F.dir==="엇갈림"?`장기 추세 연 ${F.yr>=0?"+":""}${F.yr.toFixed(1)}% · 최근 3개월 ${pct(F.r3)} → 꺾이는 중일 수 있음`:`80% 범위 ${fmt(f6.lo)} ~ ${fmt(f6.hi)} · 연 ${F.yr>=0?"+":""}${F.yr.toFixed(1)}%`}</i>`:`<b class="fl">–</b><i>기록 12개월 미만이라 전망 안 함</i>`}</div>
+  </div>
+  <div class="cap">월별 추이 · 전망<small>마우스를 올리면 그 달 값</small></div>
+  <div class="leg"><span>실제 (월말)</span>${F?'<span class="fc">추세 전망</span><span class="bd">80% 범위</span>':""}</div>
+  <div class="chart" id="c1"><svg id="s1"></svg><div class="tip" id="t1"></div></div>
+  <div class="cap">연도별 평균<small>막대 = 그해 월말 값 평균 · 올해는 지금까지</small></div>
+  <div class="chart" id="c2"><svg id="s2"></svg><div class="tip" id="t2"></div></div>
+  <table><thead><tr><th>연도</th><th>평균</th><th>최저</th><th>최고</th><th>전년 대비(평균)</th><th>기록 개월</th></tr></thead>
+  <tbody>${Y.slice().reverse().map(r=>`<tr><td>${r.y}</td><td>${fmt(r.avg)}</td><td>${fmt(r.min)}</td><td>${fmt(r.max)}</td><td class="${cls(r.yoy)}">${pct(r.yoy)}</td><td>${r.n}</td></tr>`).join("")}</tbody></table>
+  <div class="note">
+   [계산] 1년 전 대비(%) = (이번 달 값 ÷ 12개월 전 같은 달 값 − 1) × 100 · 연도 평균 = 그해 월말 값의 단순 평균 · 전년 대비 = (올해 평균 ÷ 작년 평균 − 1) × 100<br>
+   [추정] 전망 = 최근 ${F?F.n:24}개월 추세(ln 값에 맞춘 직선의 기울기)를 마지막 값에서 그대로 이어 그린 것입니다. 6개월 뒤 = 마지막 값 × e^(월 기울기 × 6), 범위(80%) = × e^(±1.28 × 월 변동 표준편차 × √개월)${F?` · 지금 월 기울기 ${(F.b*100).toFixed(2)}%, 월 변동 표준편차 ${(F.sd*100).toFixed(1)}%`:""}.<br>
+   「방향 엇갈림」 = 장기 추세와 최근 3개월 변화(±5% 넘게)가 반대 방향이라 추세가 꺾이는 중일 수 있다는 뜻입니다.<br>
+   [확인 필요] 추세 전망은 전쟁 · 감산 · 관세 같은 사건을 모릅니다. 단가 협상 근거로 쓸 때는 전망 숫자가 아니라 실제 값(1년 전 대비 · 연도 평균)을 쓰시고, 전망은 방향 참고용으로만 보세요. 선물 월물이 바뀌는 달에는 값이 튈 수 있습니다.
+  </div>`;
+  document.querySelectorAll("#rng button").forEach(b=>b.onclick=()=>{RANGE=+b.dataset.n;drawMain()});
+  $("dl").onclick=()=>download(ind,all,F);
+  lineChart(all.slice(-RANGE),F);
+  barChart(Y);
+}
+
+/* ---------- 선 그래프 (실제 + 전망 + 범위, 십자선 툴팁) ---------- */
+function lineChart(pts,F){
+  const svg=$("s1"), W=svg.clientWidth||900, Hh=320, L=64, R=16, T=12, B=28;
+  const fc=F?F.pts:[], N=pts.length+fc.length;
+  const vals=pts.map(p=>p[1]).concat(fc.flatMap(f=>[f.lo,f.hi]));
+  let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*.08||mx*.05; mn-=pad; mx+=pad;
+  const X=i=>L+(W-L-R)*(N<2?0:i/(N-1)), Yv=v=>T+(Hh-T-B)*(1-(v-mn)/(mx-mn));
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`); svg.style.height=Hh+"px";
+  let g="";
+  for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Yv(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#14405c"/><text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`}
+  const step=Math.max(1,Math.ceil(N/10));
+  const months=pts.map(p=>p[0]).concat(fc.map(f=>f.m));
+  months.forEach((m,i)=>{if((N>24&&(i===0||m.slice(0,4)!==months[i-1].slice(0,4)))||(N<=24&&i%step===0)) g+=`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle">${N<=24?m.slice(2):m.slice(0,4)}</text><line x1="${X(i)}" x2="${X(i)}" y1="${Hh-B}" y2="${Hh-B+4}" stroke="#2a7aa3"/>`});
+  const li=pts.length-1;
+  if(fc.length){
+    const band=[[li,pts[li][1],pts[li][1]]].concat(fc.map((f,j)=>[li+1+j,f.lo,f.hi]));
+    g+=`<path d="M${band.map(b=>`${X(b[0])},${Yv(b[2])}`).join("L")}L${band.slice().reverse().map(b=>`${X(b[0])},${Yv(b[1])}`).join("L")}Z" fill="rgba(242,193,74,.18)"/>`;
+    g+=`<line x1="${X(li)}" x2="${X(li)}" y1="${T}" y2="${Hh-B}" stroke="#8fb8cc" stroke-dasharray="3 4"/><text x="${X(li)+6}" y="${T+12}">전망 →</text>`;
+    g+=`<path d="M${X(li)},${Yv(pts[li][1])}${fc.map((f,j)=>`L${X(li+1+j)},${Yv(f.v)}`).join("")}" fill="none" stroke="#f2c14a" stroke-width="2" stroke-dasharray="6 5"/>`;
+  }
+  g+=`<path d="M${pts.map((p,i)=>`${X(i)},${Yv(p[1])}`).join("L")}" fill="none" stroke="#4fe3ff" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(79,227,255,.6))"/>`;
+  g+=`<circle cx="${X(li)}" cy="${Yv(pts[li][1])}" r="4.5" fill="#4fe3ff" stroke="#061a2c" stroke-width="2"/><text x="${X(li)-8}" y="${Yv(pts[li][1])-10}" text-anchor="end" style="fill:#e4f7ff">${fmt(pts[li][1])}</text>`;
+  if(fc.length){const f=fc[fc.length-1];g+=`<text x="${X(N-1)}" y="${Yv(f.v)-10}" text-anchor="end" style="fill:#e4f7ff">${fmt(f.v)}</text>`}
+  g+=`<line id="xh" y1="${T}" y2="${Hh-B}" stroke="#e4f7ff" stroke-opacity=".5" visibility="hidden"/><circle id="xd" r="5" fill="#e4f7ff" visibility="hidden"/>`;
+  g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${Hh-T-B}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const tip=$("t1"), xh=svg.querySelector("#xh"), xd=svg.querySelector("#xd");
+  svg.querySelector("#hit").onmousemove=e=>{
+    const r=svg.getBoundingClientRect(), sx=(e.clientX-r.left)*W/r.width, i=Math.max(0,Math.min(N-1,Math.round((sx-L)/(W-L-R)*(N-1))));
+    const isF=i>li, f=isF?fc[i-li-1]:null, v=isF?f.v:pts[i][1];
+    xh.setAttribute("x1",X(i));xh.setAttribute("x2",X(i));xh.setAttribute("visibility","visible");
+    xd.setAttribute("cx",X(i));xd.setAttribute("cy",Yv(v));xd.setAttribute("fill",isF?"#f2c14a":"#4fe3ff");xd.setAttribute("visibility","visible");
+    const prev=!isF&&i>=12?pts[i-12][1]:null;
+    tip.innerHTML=isF?`<b>${f.m}</b> 전망 <span class="tag">추정</span><br>${fmt(f.v)}<br><span class="m">80% 범위 ${fmt(f.lo)} ~ ${fmt(f.hi)}</span>`
+      :`<b>${pts[i][0]}</b><br>${fmt(v)} ${esc(D.unit||"")}${prev?`<br><span class="m">1년 전 대비</span> <span class="${cls((v/prev-1)*100)}">${pct((v/prev-1)*100)}</span>`:""}`;
+    tip.style.display="block"; const px=X(i)*r.width/W; tip.style.left=(px>r.width*.7?px-tip.offsetWidth-14:px+14)+"px"; tip.style.top=(Yv(v)*r.height/Hh-20)+"px";
+  };
+  svg.querySelector("#hit").onmouseleave=()=>{tip.style.display="none";xh.setAttribute("visibility","hidden");xd.setAttribute("visibility","hidden")};
+}
+
+/* ---------- 연도별 평균 막대 ---------- */
+function barChart(Y){
+  const svg=$("s2"), W=svg.clientWidth||900, Hh=190, L=64, R=16, T=22, B=26, n=Y.length;
+  const mx=Math.max(...Y.map(r=>r.avg))*1.12, bw=Math.min(54,(W-L-R)/n*.62);
+  const X=i=>L+(W-L-R)*(i+.5)/n, Yv=v=>T+(Hh-T-B)*(1-v/mx);
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`); svg.style.height=Hh+"px";
+  let g="";
+  for(let k=0;k<=2;k++){const v=mx*k/2,y=Yv(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#14405c"/><text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`}
+  Y.forEach((r,i)=>{const x=X(i)-bw/2,y=Yv(r.avg),h=Hh-B-y,last=i===n-1;
+    g+=`<path d="M${x},${Hh-B}V${y+4}Q${x},${y} ${x+4},${y}H${x+bw-4}Q${x+bw},${y} ${x+bw},${y+4}V${Hh-B}Z" fill="${last?"#4fe3ff":"#2a7aa3"}" fill-opacity="${r.n<12&&last?.55:1}"/>`;
+    g+=`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle">${r.y}</text>`;
+    if(last||i===0) g+=`<text x="${X(i)}" y="${y-6}" text-anchor="middle" style="fill:#e4f7ff">${fmt(r.avg)}</text>`;
+    g+=`<rect x="${X(i)-(W-L-R)/n/2}" y="${T}" width="${(W-L-R)/n}" height="${Hh-T-B}" fill="transparent" data-i="${i}" class="hb"/>`;});
+  svg.innerHTML=g;
+  const tip=$("t2");
+  svg.querySelectorAll(".hb").forEach(h=>{h.onmousemove=e=>{const r=Y[+h.dataset.i],b=svg.getBoundingClientRect();
+    tip.innerHTML=`<b>${r.y}년</b>${r.n<12?` <span class="m">(${r.n}개월)</span>`:""}<br>평균 ${fmt(r.avg)}<br><span class="m">최저 ${fmt(r.min)} · 최고 ${fmt(r.max)}</span><br>전년 대비 <span class="${cls(r.yoy)}">${pct(r.yoy)}</span>`;
+    tip.style.display="block";const px=X(+h.dataset.i)*b.width/W;tip.style.left=(px>b.width*.7?px-tip.offsetWidth-14:px+14)+"px";tip.style.top="10px"};
+    h.onmouseleave=()=>tip.style.display="none"});
+}
+
+/* ---------- 엑셀(CSV) 받기: 실제 + 전망 ---------- */
+function download(ind,pts,F){
+  const rows=[["지표","월","구분","값","80%범위_하","80%범위_상","단위","출처"]];
+  pts.forEach(p=>rows.push([ind.name,p[0],"실제",p[1],"","",D.unit,D.source]));
+  (F?F.pts:[]).forEach(f=>rows.push([ind.name,f.m,"전망(추정)",f.v.toFixed(2),f.lo.toFixed(2),f.hi.toFixed(2),D.unit,"최근 "+F.n+"개월 로그 추세"]));
+  const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`MAT-EYE_${ind.id}_추이.csv`;a.click();
+}
+
+async function load(){
+  try{S=await (await fetch("/api/snapshot",{cache:"no-store"})).json()}
+  catch(e){$("sys").textContent="서버 연결 실패 — run.bat 이 켜져 있는지 확인";return}
+  $("sys").innerHTML=`SYS ▸ MAT-EYE CORE ONLINE<br>최종 갱신 ${S.updated}`;
+  drawList();
+  const want=new URLSearchParams(location.search).get("id");
+  if(!cur) pick(want&&S.indicators.some(i=>i.id===want)?want:"copper");
+}
+$("q").oninput=drawList;
+addEventListener("resize",()=>{if(D)drawMain()});
+load();
+</script>
+</body></html>
