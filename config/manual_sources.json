@@ -63,8 +63,8 @@
   },
   {
    "id": "methanol",
-   "url": "",
-   "site": "SunSirs 목록 sectors-15 의 'Methanol'",
+   "url": "https://www.sunsirs.com/uk/prodetail-817.html",
+   "site": "SunSirs",
    "unit": "CNY/t"
   },
   {
@@ -75,14 +75,14 @@
   },
   {
    "id": "bpa",
-   "url": "",
-   "site": "찾기: SunSirs 'Bisphenol A' 또는 대체 공개 출처",
+   "url": "https://www.sunsirs.com/uk/prodetail-1301.html",
+   "site": "SunSirs",
    "unit": "CNY/t"
   },
   {
    "id": "ndpr",
-   "url": "",
-   "site": "찾기: 공개 NdPr 산화물 현물(SMM 공개분 · SunSirs 희토류)",
+   "url": "https://www.sunsirs.com/uk/prodetail-711.html",
+   "site": "SunSirs",
    "unit": "CNY/t"
   },
   {
@@ -99,14 +99,14 @@
   },
   {
    "id": "pulp",
-   "url": "",
-   "site": "찾기: 펄프 BHKP 공개 시세",
-   "unit": "USD/t"
+   "url": "https://www.sunsirs.com/uk/prodetail-958.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
   },
   {
    "id": "scfi",
-   "url": "",
-   "site": "찾기: 상하이항운교역소 SCFI 공개 지수",
+   "url": "https://www.sse.net.cn/index/singleIndex?indexType=scfi",
+   "site": "SSE",
    "unit": "pt"
   }
  ]
