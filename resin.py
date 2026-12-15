@@ -3,6 +3,7 @@ MAT-EYE — 플라스틱 수지 × 국가별 단가 (Phase 1: 중국 현물 + �
 
 값의 출처 두 가지
   1) 중국 현물   data/resin_spot.csv  (SunSirs 공개 화면 값을 매주 채움, CNY/t)
+  1-2) 아시아 국제가 data/resin_asia.csv (PLAS.COM 공개 「Global Polymer Prices」 CFR 값을 매주 채움, USD/t)
   2) 국가별 수입 단가  관세청 「품목별 국가별 수출입실적」 공공데이터 API (월, USD · kg)
      단가(USD/kg) = 수입금액(USD) ÷ 수입중량(kg)
      한국 수출 단가(USD/kg) = 모든 국가 수출금액 합 ÷ 수출중량 합   ← 국내 생산품 가격 참고
@@ -26,6 +27,7 @@ BASE = Path(__file__).resolve().parent
 CONFIG, DATA = BASE / "config", BASE / "data"
 SPOT_CSV = DATA / "resin_spot.csv"
 IMPORT_CSV = DATA / "resin_import.csv"
+ASIA_CSV = DATA / "resin_asia.csv"   # 아시아 국제가(PLAS.COM 공개 「Global Polymer Prices」, USD/t, 매주 채움)
 API_URL = "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList"
 REFRESH_DAYS = 7          # 수입 통계는 월 1회 나오므로 7일마다 한 번만 받는다
 SMALL_KG = 1000           # 한 달 수입이 1톤 미만이면 단가가 튀므로 「소량」 표시
@@ -146,6 +148,7 @@ def _cell(series: list[tuple[str, float, float]], basis: str, src: str) -> dict:
 def build(usdcny: float | None, usdkrw: float | None) -> dict:
     cfg = load_cfg()
     spot = {r["id"].strip(): r for r in _read_csv(SPOT_CSV) if r.get("id")}
+    asia = {r["id"].strip(): r for r in _read_csv(ASIA_CSV) if r.get("id")}
     imp = _read_csv(IMPORT_CSV)
     # (hs, 국가) → {ym: [usd, kg]},  hs → {ym: [수출 usd, kg]}
     byc: dict = {}
@@ -172,12 +175,22 @@ def build(usdcny: float | None, usdkrw: float | None) -> dict:
             cells["CN_SPOT"] = c
         else:
             cells["CN_SPOT"] = {"value": None, "memo": s.get("memo", "")}
+        a = asia.get(r["id"], {})
+        av, ap = _f(a.get("value")), _f(a.get("prev"))
+        if av:   # USD/t → USD/kg
+            series = ([(a.get("prev_date", ""), ap / 1000, None)] if ap else []) + [(a.get("date", ""), av / 1000, None)]
+            c = _cell(series, f"아시아 국제가 {a.get('basis', '')} {a.get('grade', '')}".strip(), a.get("source", ""))
+            c["raw"] = f"{av:,.0f} USD/t"
+            cells["ASIA"] = c
+        else:
+            cells["ASIA"] = {"value": None, "memo": a.get("memo") or "공개 값 없음"}
         for ct in cfg["countries"]:
             cells[ct["code"]] = _cell(ser(byc.get((r["hs"], ct["code"]), {})), f"{ct['name']}산 한국 수입 단가(CIF)", "관세청 수출입무역통계")
         cells["KR_EXP"] = _cell(ser(exp.get(r["hs"], {})), "한국산 수출 단가(FOB, 전 국가 합)", "관세청 수출입무역통계")
         rows.append({**r, "cells": cells})
 
-    cols = [{"code": "CN_SPOT", "name": "중국 현물", "sub": "주간 · SunSirs"}] + \
+    cols = [{"code": "CN_SPOT", "name": "중국 현물", "sub": "주간 · SunSirs"},
+            {"code": "ASIA", "name": "아시아 국제가", "sub": "주간 · CFR · PLAS.COM"}] + \
            [{"code": c["code"], "name": c["name"], "sub": "수입 단가 · 월"} for c in cfg["countries"]] + \
            [{"code": "KR_EXP", "name": "한국", "sub": "수출 단가 · 월"}]
     return {"columns": cols, "rows": rows, "usdcny": usdcny, "usdkrw": usdkrw,

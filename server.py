@@ -114,10 +114,30 @@ def fetch_yahoo_history(ticker: str) -> list[list]:
     return [[k, v] for k, v in sorted(out.items())]
 
 
+def motie_quarterly(item: str) -> dict:
+    """산업통상부 「석유화학 원자재가격동향」(data/motie_petchem.csv, tools/fetch_motie.py 로 받음)의 분기 평균.
+    분기 값은 그 분기 마지막 달(3·6·9·12월)에 놓는다. 예) 2026_1분기 → 2026-03"""
+    path = DATA / "motie_petchem.csv"
+    if not item or not path.exists():
+        return {}
+    for r in read_csv(path):
+        if (r.get("품목") or "").strip() != item:
+            continue
+        out = {}
+        for k, v in r.items():
+            if k and "_" in k and k[:4].isdigit() and to_float(v) is not None:
+                y, q = k.split("_")
+                out[f"{y}-{int(q[0]) * 3:02d}"] = to_float(v)
+        return out
+    return {}
+
+
 def manual_history(iid: str) -> list[list]:
-    """수기 지표: data/manual_weekly_log.csv 의 기록을 달마다 마지막 값으로 묶는다."""
+    """수기 지표: data/manual_weekly_log.csv 의 기록을 달마다 마지막 값으로 묶는다.
+    지표 설정에 "quarterly": "<산업부 품목 이름>" 이 있으면 그 분기 평균을 앞에 깔고, 주간 기록이 있는 달은 주간 기록을 쓴다."""
     rows = read_csv(DATA / "manual_weekly_log.csv") if (DATA / "manual_weekly_log.csv").exists() else []
-    out = {}
+    ind = next((i for i in load_json("indicators.json") if i["id"] == iid), {})
+    out = motie_quarterly(ind.get("src", {}).get("quarterly", ""))
     for r in sorted(rows, key=lambda r: r.get("price_date", "")):
         if r.get("id", "").strip() == iid and to_float(r.get("value")) is not None and r.get("price_date"):
             out[r["price_date"][:7]] = to_float(r["value"])
@@ -142,7 +162,9 @@ def history(iid: str) -> dict:
             a, b = dict(history(src["num"])["points"]), dict(history(src["den"])["points"])
             pts, source = [[m, round(a[m] / b[m], 4)] for m in sorted(a) if m in b and b[m]], "계산 USD/KRW ÷ USD/CNY"
         else:
-            pts, source = manual_history(iid), "수기 주간 기록(data/manual_weekly_log.csv)"
+            pts = manual_history(iid)
+            source = ("산업통상부 석유화학 원자재가격동향(분기 평균) + 수기 주간 기록" if src.get("quarterly")
+                      else "수기 주간 기록(data/manual_weekly_log.csv)")
         out = {"id": iid, "name": ind.get("name"), "unit": ind.get("unit"), "source": source,
                "auto": src["type"] != "manual", "points": pts, "at": datetime.now().isoformat(timespec="seconds")}
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -271,7 +293,10 @@ def collect_news() -> list[dict]:
         except Exception as e:
             log.warning("뉴스 실패 %s: %s", q["q"], e)
             continue
-        for it in root.findall(".//item")[: q.get("take", 3)]:
+        # "must": 제목에 꼭 있어야 하는 낱말(정규식). 사이트 검색(site:)에서 목록 · 안내 화면을 거르려고 쓴다.
+        must = re.compile(q["must"]) if q.get("must") else None
+        its = [it for it in root.findall(".//item") if not must or must.search(it.findtext("title") or "")]
+        for it in its[: q.get("take", 3)]:
             title = (it.findtext("title") or "").strip()
             pub = it.findtext("pubDate")
             try:

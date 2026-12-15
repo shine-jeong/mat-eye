@@ -1,0 +1,8 @@
+id,value,prev,date,prev_date,unit,basis,grade,source,memo
+abs,1696,1698,2026-12-14,2026-12-11,USD/t,FD China,사출용,https://www.plas.com/price-index/global-prices,CFR 극동 값이 없어 중국 도착가 사용
+pp,1220,1223,2026-12-14,2026-12-11,USD/t,CFR Far East,호모 사출용,https://www.plas.com/price-index/global-prices,
+pvc,838,840,2026-12-14,2026-12-11,USD/t,CFR China,서스펜션,https://www.plas.com/price-index/global-prices,
+eps,1513,1510,2026-12-14,2026-12-11,USD/t,CFR Far East,GPPS,https://www.plas.com/price-index/global-prices,EPS 값은 없어 GPPS(일반 PS) 사용
+pc,,,,,,,,,PLAS.COM 공개표에 PC 없음
+pom,,,,,,,,,PLAS.COM 공개표에 POM 없음
+pet,,,,,,,,,PLAS.COM 공개표에 PET 없음

@@ -93,8 +93,8 @@
   },
   {
    "id": "naphtha",
-   "url": "",
-   "site": "찾기: 한국석유공사 페트로넷 국제 나프타",
+   "url": "https://www.plas.com/price-index/monomers-prices",
+   "site": "PLAS.COM Monomer Prices (Naphtha 행). 참고: 페트로넷 싱가포르 FOB $/bbl",
    "unit": "USD/t"
   },
   {
@@ -108,6 +108,30 @@
    "url": "https://www.sse.net.cn/index/singleIndex?indexType=scfi",
    "site": "SSE",
    "unit": "pt"
+  },
+  {
+   "id": "ethylene",
+   "url": "https://www.data.go.kr/data/3073978/fileData.do",
+   "site": "산업부 분기 평균 - 주간 채우기 대상 아님. 매월 점검 때 python tools/fetch_motie.py 로 새 분기 확인",
+   "unit": "USD/t"
+  },
+  {
+   "id": "propylene",
+   "url": "https://www.data.go.kr/data/3073978/fileData.do",
+   "site": "산업부 분기 평균 - 주간 채우기 대상 아님. 매월 점검 때 python tools/fetch_motie.py 로 새 분기 확인",
+   "unit": "USD/t"
+  },
+  {
+   "id": "hdpe_intl",
+   "url": "https://www.data.go.kr/data/3073978/fileData.do",
+   "site": "산업부 분기 평균 - 주간 채우기 대상 아님. 매월 점검 때 python tools/fetch_motie.py 로 새 분기 확인",
+   "unit": "USD/t"
+  },
+  {
+   "id": "pp_intl",
+   "url": "https://www.data.go.kr/data/3073978/fileData.do",
+   "site": "산업부 분기 평균 - 주간 채우기 대상 아님. 매월 점검 때 python tools/fetch_motie.py 로 새 분기 확인",
+   "unit": "USD/t"
   }
  ]
 }
