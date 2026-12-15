@@ -68,4 +68,5 @@ document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{F=b.datas
 async function load(){try{S=await (await fetch("/api/snapshot",{cache:"no-store"})).json();draw()}catch(e){document.getElementById("sys").textContent="서버 연결 실패 — run.bat 이 켜져 있는지 확인"}}
 load();setInterval(load,60000);
 </script>
+<script src="estimate.js"></script><!-- [추정] 누르면 사유 팝업 -->
 </body></html>

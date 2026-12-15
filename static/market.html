@@ -128,6 +128,7 @@ function drawMain(){
   const ago=all.find(p=>p[0]===`${+last[0].slice(0,4)-1}${last[0].slice(4)}`);
   const hi=all.reduce((a,p)=>p[1]>a[1]?p:a), lo=all.reduce((a,p)=>p[1]<a[1]?p:a);
   const f6=F?F.pts[F.pts.length-1]:null;
+  window.MATEYE_FC={name:ind.name,unit:D.unit||ind.unit,F};  // estimate.js 팝업에 지금 전망 숫자를 보여 주려고
   $("main").innerHTML=`
   <div class="head"><div><h2>${esc(ind.name)} <small class="m" style="font-size:14px">${esc(D.unit||ind.unit)}</small></h2>
     <div class="src">출처 ${esc(D.source)} · 기록 ${all[0][0]} ~ ${last[0]} (${all.length}개월)${D.stale?" · ⚠ 최신 받기 실패, 지난 기록":""}</div></div>
@@ -240,4 +241,5 @@ $("q").oninput=drawList;
 addEventListener("resize",()=>{if(D)drawMain()});
 load();
 </script>
+<script src="estimate.js"></script><!-- [추정] 누르면 사유 팝업 -->
 </body></html>

@@ -108,4 +108,5 @@ document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{
 async function load(){try{T=await (await fetch("/api/resin",{cache:"no-store"})).json();draw();detail()}catch(e){document.getElementById("sys").textContent="서버 연결 실패 — run.bat 이 켜져 있는지 확인"}}
 load();setInterval(load,300000);
 </script>
+<script src="estimate.js"></script><!-- [추정] 누르면 사유 팝업 -->
 </body></html>
