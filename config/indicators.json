@@ -8,7 +8,7 @@
  {"id":"usdcny","name":"환율 USD/CNY","short":"CNY원","group":"환율","unit":"CNY","freq":"실시간","hidden":true,"src":{"type":"yahoo","ticker":"CNY=X","factor":1}},
  {"id":"cnykrw","name":"환율 CNY/KRW","short":"CNY","group":"환율","unit":"KRW","freq":"실시간","src":{"type":"ratio","num":"usdkrw","den":"usdcny"}},
  {"id":"nickel","name":"니켈 (중국 현물)","short":"니켈","group":"금속","unit":"CNY/t","freq":"일 1회 · 수기","src":{"type":"manual"}},
- {"id":"tin","name":"주석 (LME)","short":"주석","group":"금속","unit":"USD/t","freq":"일 1회 · 수기","src":{"type":"manual"}},
+ {"id":"tin","name":"주석 (중국 현물)","short":"주석","group":"금속","unit":"CNY/t","freq":"일 1회 · 수기","src":{"type":"manual"}},
  {"id":"ndpr","name":"희토류 NdPr 산화물","short":"NdPr","group":"금속","unit":"CNY/t","freq":"주 1회 · 수기","src":{"type":"manual"}},
  {"id":"chrome","name":"크롬광","short":"크롬","group":"금속","unit":"USD/t","freq":"월 1회 · 수기","src":{"type":"manual"}},
  {"id":"naphtha","name":"나프타 (아시아)","short":"나프타","group":"수지","unit":"USD/t","freq":"주 1회 · 수기","src":{"type":"manual"}},
