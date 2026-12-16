@@ -49,16 +49,7 @@ def csv_bytes(rows) -> bytes:
 
 
 def parts_rows(snap: dict) -> list:
-    by_id = {i["id"]: i for i in snap["indicators"]}
-    lab = {"alert": "경계", "watch": "주의", "normal": "정상", "down": "하락", "verify": "확인 필요", "none": "값 없음"}
-    rows = [["부품", "주요 재질", "판정", "근거", "지표", "현재값", "단위", "월변동(%)", "지표상태", "출처", "예시값"]]
-    for p in snap["parts"]:
-        for x in p["indicators"]:
-            i = by_id.get(x, {})
-            rows.append([p["name"], p["materials"], lab[p["status"]], p["reason"], i.get("name"),
-                         None if i.get("value") is None else round(i["value"], 2), i.get("unit"), i.get("change"),
-                         lab.get(i.get("status"), ""), i.get("source", ""), "Y" if i.get("sample") else ""])
-    return rows
+    return server.parts_csv_rows(snap)
 
 
 def main():

@@ -1,5 +1,5 @@
 {
- "_설명": "수기 지표별 공개 출처. 주간 예약이 url 의 최신값을 읽어 data/manual.csv 와 manual_weekly_log.csv 를 채운다. url 이 비어 있으면 월간 점검이 찾아서 채운다. 2026-12-14 FRIDAY.",
+ "_설명": "수기 지표별 공개 출처. 주간 예약이 url 의 최신값을 읽어 data/manual.csv(value·date) 와 manual_weekly_log.csv 를 채운다. 한 달 전 값(month_ago·month_ago_date)은 SunSirs 주간 보관표 https://www.sunsirs.com/uk/sdetail-week-YYYY-MMDD.html (약 4주 전 월요일)에서 채우고, 못 찾으면 비워 둔다(서버가 주간 기록 21~42일 전 값으로 대신 계산). 2026-12-16 개선.",
  "items": [
   {
    "id": "pta",
@@ -51,14 +51,14 @@
   },
   {
    "id": "pvc",
-   "url": "",
-   "site": "SunSirs 목록 sectors-15 의 'PVC'",
+   "url": "https://www.sunsirs.com/uk/prodetail-107.html",
+   "site": "SunSirs",
    "unit": "CNY/t"
   },
   {
    "id": "pp",
-   "url": "",
-   "site": "SunSirs 목록 sectors-15 의 'PP'",
+   "url": "https://www.sunsirs.com/uk/prodetail-718.html",
+   "site": "SunSirs",
    "unit": "CNY/t"
   },
   {
@@ -88,7 +88,7 @@
   {
    "id": "chrome",
    "url": "",
-   "site": "찾기: 크롬광 공개 시세",
+   "site": "무료 공개 수치 없음(2026-12-16 확인: SMM·FerroAlloyNet 로그인 필요). 화면에서 숨김. 월간 점검 때 무료 출처가 생겼는지만 본다",
    "unit": "USD/t"
   },
   {
@@ -132,6 +132,36 @@
    "url": "https://www.data.go.kr/data/3073978/fileData.do",
    "site": "산업부 분기 평균 - 주간 채우기 대상 아님. 매월 점검 때 python tools/fetch_motie.py 로 새 분기 확인",
    "unit": "USD/t"
+  },
+  {
+   "id": "hrc_cn",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-195.html",
+   "site": "SunSirs"
+  },
+  {
+   "id": "crc_cn",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-318.html",
+   "site": "SunSirs"
+  },
+  {
+   "id": "ironore_cn",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-961.html",
+   "site": "SunSirs"
+  },
+  {
+   "id": "sus_cn",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-634.html",
+   "site": "SunSirs"
+  },
+  {
+   "id": "abs",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-713.html",
+   "site": "SunSirs"
   }
  ]
 }

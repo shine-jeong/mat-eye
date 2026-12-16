@@ -21,7 +21,7 @@ const fmt = (v) => v == null ? "–" : Math.abs(v) >= 1000 ? v.toLocaleString("k
   : Math.abs(v) >= 100 ? v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) : v.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
 const arrow = (c) => c == null ? "" : (c >= 0 ? "▲" : "▼") + Math.abs(c).toFixed(1) + "%";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const STL = { alert: "경계", watch: "주의", normal: "정상", down: "하락", verify: "확인 필요", none: "값 없음" };
+const STL = { alert: "경계", watch: "주의", normal: "정상", down: "하락", verify: "확인 필요", none: "값 없음", nodata: "판정 불가", partial: "일부 미확인" };
 const hhmm = (s) => (s || "").slice(11, 16);
 
 function svg(tag, attrs, parent, text) {
@@ -126,7 +126,7 @@ function drawPanels(s) {
 
   const ranked = vis.filter((i) => i.change != null).sort((a, b) => b.change - a.change);
   bars("mBars", ranked.map((i) => ({ h: Math.min(100, 8 + Math.abs(i.change) * 9), c: colorOf(i.status), t: `${i.short} ${arrow(i.change)}` })));
-  $("mRow").innerHTML = `<span><span class="g">■</span> 자동(15분 지연) ${vis.filter((i) => i.auto).length}</span><span><span class="o">■</span> 수기 ${vis.filter((i) => !i.auto).length}</span><span class="mut">확인 필요 ${vis.filter((i) => i.status === "verify" || i.value == null).length}</span>`;
+  $("mRow").innerHTML = `<span><span class="g">■</span> 자동(15분 지연) ${vis.filter((i) => i.auto).length}</span><span><span class="o">■</span> 수기 ${vis.filter((i) => !i.auto).length}</span><span class="mut">판정 불가 ${vis.filter((i) => ["verify", "none", "nodata"].includes(i.status)).length}</span>`;
   const movers = vis.filter((i) => ["alert", "watch", "down"].includes(i.status)).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 6);
   $("mTags").innerHTML = movers.map((i) => `<span class="${i.status}">${esc(i.short)} ${arrow(i.change)}</span>`).join("");
 
@@ -134,10 +134,10 @@ function drawPanels(s) {
   countTo("kParts", P.length);
   countTo("kBig", big.length); $("kBigE").textContent = big.map((p) => p.name.split("·")[0]).join(" · ") || "없음";
   countTo("kNego", nego.length); $("kNegoE").textContent = nego.length ? "시세↓ 인하 요청 가능" : "없음";
-  $("iPill").textContent = `◐ 검토 대기 ${P.filter((p) => p.status !== "normal").length}`;
+  $("iPill").textContent = `◐ 검토 대기 ${P.filter((p) => ["alert", "watch"].includes(p.status) || p.nego).length}`;
   const maxScore = Math.max(1, ...P.map((p) => p.score));
   bars("iBars", [...P].sort((a, b) => b.score - a.score).map((p) => ({ h: 8 + (p.score / maxScore) * 92, c: colorOf(p.status), t: `${p.name} ${p.reason}` })));
-  $("iTags").innerHTML = P.map((p) => `<span class="${p.status}" title="${esc(p.reason)}">${esc(p.chip)}</span>`).join("");
+  $("iTags").innerHTML = P.map((p) => `<span class="${p.status}" title="${esc(p.reason + (p.action ? " → " + p.action.title + ": " + p.action.text : ""))}">${esc(p.chip)}</span>`).join("");
 
   // 전시회 · 소식
   // 전시회: 휴롬 영향 1위는 하늘색 카드, 나머지는 영향 큰 순
@@ -166,7 +166,7 @@ function drawPanels(s) {
   $("collectState").textContent = `수집 상태 · 성공 ${st.sources_ok} / 실패 ${st.sources_total - st.sources_ok}`;
   $("badgeText").textContent = `15분 지연 시세 · 최종 갱신 ${s.updated.slice(5, 16)}${vis.some((i) => i.sample) ? " · 「예」 표시는 예시값" : ""}`;
 }
-const colorOf = (st) => ({ alert: "#ff6b5b", watch: "#f2a04a", down: "#4fe3ff", normal: "#4fe3ff", verify: "#5d7f92", none: "#5d7f92" }[st] || "#4fe3ff");
+const colorOf = (st) => ({ alert: "#ff6b5b", watch: "#f2a04a", down: "#4fe3ff", normal: "#4fe3ff", verify: "#5d7f92", none: "#5d7f92", nodata: "#5d7f92", partial: "#5d7f92" }[st] || "#4fe3ff");
 function bars(id, arr) {
   const el = $(id);
   if (el.children.length !== arr.length) { el.innerHTML = arr.map(() => "<i></i>").join(""); }
@@ -234,7 +234,7 @@ function ask(q) {
     h += `<table>${[...hitI].map((id) => { const i = by[id]; return i ? `<tr><td>${esc(i.name)}</td><td>${fmt(i.value)} ${esc(i.unit)}${i.sample ? " (예시)" : ""}</td><td class="st-${i.status}">${arrow(i.change)} · ${STL[i.status]}</td></tr>` : ""; }).join("")}</table>`;
   }
   if (hitP.size) {
-    h += `<div style="margin-top:6px"><b>영향 받는 부품</b></div><table>${SNAP.parts.filter((p) => hitP.has(p.id)).map((p) => `<tr><td>${esc(p.name)}</td><td class="st-${p.status}">${STL[p.status]}</td><td>${esc(p.reason)}</td></tr>`).join("")}</table>`;
+    h += `<div style="margin-top:6px"><b>영향 받는 부품</b></div><table>${SNAP.parts.filter((p) => hitP.has(p.id)).map((p) => `<tr><td>${esc(p.name)}</td><td class="st-${p.status}">${STL[p.status]}</td><td>${esc(p.reason)}${p.action ? `<br><b>${esc(p.action.title)} [추정]</b> ${esc(p.action.text)}` : ""}</td></tr>`).join("")}</table>`;
   }
   h += `<div class="note">[계산] 월 변동 = (현재 ÷ 1개월 전 − 1) × 100 · 경계 +${SNAP.rules.alert}%↑ · 주의 +${SNAP.rules.watch}%↑ · 인하 근거 ${SNAP.rules.down}%↓<br>[추정] 부품 연결은 일반 착즙기 구조 기준 — 휴롬 BOM 연결 전입니다. 판단은 담당자가 합니다.</div>`;
   const a = $("answer"); a.innerHTML = h; a.classList.add("show");

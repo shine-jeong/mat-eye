@@ -59,7 +59,7 @@ svg.map{position:absolute;left:0;top:0;z-index:2}
 .lab.flash{animation:vflash 1.4s ease-out}
 @keyframes vflash{0%{fill:#fff;filter:drop-shadow(0 0 6px #4fe3ff)}100%{}}
 .st-alert{fill:#ff8f80;color:#ff8f80}.st-watch{fill:#f2c14a;color:#f2c14a}.st-down{fill:#6fe8ff;color:#6fe8ff}
-.st-normal{fill:#ffb25e;color:#ffb25e}.st-verify,.st-none{fill:#8fb8cc;color:#8fb8cc}
+.st-normal{fill:#ffb25e;color:#ffb25e}.st-verify,.st-none,.st-nodata,.st-partial{fill:#8fb8cc;color:#8fb8cc}
 .smp{font-size:10px;font-weight:700;fill:#8fb8cc}
 
 /* 왼쪽 아래 단계 */
