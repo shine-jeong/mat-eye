@@ -198,6 +198,49 @@
    "url": "http://www.paper.or.kr/sub_5/5_1_2.php",
    "site": "한국제지연합회 - 주간 채우기 대상 아님. 서버가 하루 한 번 tools/fetch_paper.py 로 자동 수집",
    "unit": "t/월"
+  },
+  {
+   "id": "pulp_bhkp",
+   "url": "https://news.google.com/rss/search?q=Suzano+pulp+price+China&hl=en-US&gl=US&ceid=US:en",
+   "site": "월 1회만: Suzano 중국 활엽수 펄프 공시가(로이터 인용 기사). 공시가는 「발표」라 실거래가 더 낮을 수 있음 - memo 에 적는다. 주간 채우기 대상 아님(매월 점검 때)",
+   "unit": "USD/t"
+  }
+ ],
+ "참고_펄프_무료출처": [
+  {
+   "이름": "SunSirs Wood pulp(중국 현물 종합)",
+   "url": "https://www.sunsirs.com/uk/prodetail-958.html",
+   "쓰임": "지표 pulp · 주간 자동 채우기"
+  },
+  {
+   "이름": "상해선물거래소 SP(침엽수 표백 크라프트 펄프 선물) - 시나 재경 일봉",
+   "url": "https://finance.sina.com.cn/futures/quotes/SP0.shtml",
+   "쓰임": "지표 pulp_nbsk · 서버가 15분마다 자동"
+  },
+  {
+   "이름": "Suzano 중국 공시가 뉴스",
+   "url": "https://news.google.com/search?q=Suzano%20pulp%20price%20China",
+   "쓰임": "지표 pulp_bhkp · 월 1회 수기"
+  },
+  {
+   "이름": "ChemAnalyst Pulp(분기 지역별 USD/t, 일부 무료)",
+   "url": "https://www.chemanalyst.com/Pricing-data/pulp-1659",
+   "쓰임": "참고 · 자동 읽기 안 됨(스크립트 화면). 분기 방향 확인용"
+  },
+  {
+   "이름": "관세청 수출입무역통계 HS 4703(화학목재펄프)",
+   "url": "https://tradedata.go.kr",
+   "쓰임": "참고 · 월별 수입금액÷수입중량 = 평균 수입단가(USD/kg). 등급 섞임"
+  },
+  {
+   "이름": "한국제지연합회 월별 수급",
+   "url": "http://www.paper.or.kr/sub_5/5_1_2.php",
+   "쓰임": "kpa_* 지표 · 서버가 하루 한 번 자동"
+  },
+  {
+   "이름": "Fastmarkets PIX China BHKP/NBSK",
+   "url": "https://www.fastmarkets.com/forest-products/pulp/pulp-prices/",
+   "쓰임": "유료 - 쓰지 않음(표준 지수라 기사 인용 값만 참고)"
   }
  ]
 }

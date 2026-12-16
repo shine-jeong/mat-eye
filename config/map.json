@@ -99,9 +99,10 @@
    "y": 400,
    "lx": 648,
    "ly": 356,
-   "title": "브라질 · 펄프",
+   "title": "브라질 · 펄프(BHKP)",
    "inds": [
-    "pulp"
+    "pulp",
+    "pulp_bhkp"
    ]
   },
   {

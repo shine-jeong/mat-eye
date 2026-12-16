@@ -24,6 +24,8 @@
  {"id": "pc", "name": "PC 폴리카보네이트 (중국 현물)", "short": "PC", "group": "수지", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "pa66", "name": "PA66 나일론 (중국 현물)", "short": "PA66", "group": "수지", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "pulp", "name": "펄프 (중국 현물 · 목재펄프)", "short": "펄프", "group": "종이", "unit": "CNY/t", "freq": "월 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "pulp_nbsk", "name": "침엽수 펄프 NBSK (상해선물 SP 연속월)", "short": "NBSK", "group": "종이", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "SP0"}},
+ {"id": "pulp_bhkp", "name": "활엽수 펄프 BHKP (중국 수입가 · Suzano 공시)", "short": "BHKP", "group": "종이", "unit": "USD/t", "freq": "월 1회 · 수기", "src": {"type": "manual"}},
  {"id": "scfi", "name": "해상운임 SCFI", "short": "SCFI", "group": "물류", "unit": "pt", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "ethylene", "name": "에틸렌 (국제가 · 산업부 분기)", "short": "에틸렌", "group": "수지", "unit": "USD/t", "freq": "분기 · 산업부 공공데이터", "src": {"type": "manual", "quarterly": "에틸렌"}},
  {"id": "propylene", "name": "프로필렌 (국제가 · 산업부 분기)", "short": "프로필렌", "group": "수지", "unit": "USD/t", "freq": "분기 · 산업부 공공데이터", "src": {"type": "manual", "quarterly": "프로필렌"}},

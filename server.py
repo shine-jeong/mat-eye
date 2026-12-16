@@ -106,6 +106,37 @@ def fetch_yahoo(ticker: str) -> dict:
     return {"last": float(last), "first": float(closes[0]), "series": [round(c, 4) for c in closes[-20:]]}
 
 
+def fetch_sina_daily(symbol: str) -> list[tuple[str, float]]:
+    """상해선물거래소(SHFE) 등 중국 선물 연속월 일봉(시나 재경 공개 API). 반환: [("2026-12-15", 종가), ...]
+    밖으로 나가는 것은 종목 코드(예: SP0)뿐이다."""
+    url = ("https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20x=/"
+           f"InnerFuturesNewService.getDailyKLine?symbol={urllib.parse.quote(symbol)}")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
+        txt = r.read().decode("utf-8", "replace")
+    body = txt[txt.index("(") + 1: txt.rindex(")")]            # var x=([...]); 의 괄호 안만
+    rows = [(d["d"], float(d["c"])) for d in json.loads(body) if to_float(d.get("c"))]
+    if not rows:
+        raise ValueError("종가 없음")
+    return rows
+
+
+def fetch_sina(symbol: str) -> dict:
+    """fetch_yahoo 와 같은 꼴: last, first(약 1개월 전 = 30일 전 이전 마지막 거래일), series"""
+    rows = fetch_sina_daily(symbol)
+    cut = (date.fromisoformat(rows[-1][0]) - timedelta(days=30)).isoformat()
+    before = [c for d, c in rows if d <= cut]
+    first = before[-1] if before else rows[0][1]
+    return {"last": rows[-1][1], "first": first, "series": [c for _, c in rows[-20:]], "asof": rows[-1][0]}
+
+
+def fetch_sina_history(symbol: str) -> list[list]:
+    """월별 마지막 종가. 반환: [["2018-11", 값], ...]"""
+    out = {}
+    for d, c in fetch_sina_daily(symbol):
+        out[d[:7]] = c
+    return [[k, v] for k, v in sorted(out.items())]
+
+
 HIST_DIR = DATA / "history"
 HIST_TTL_SEC = 12 * 3600       # 월별 장기 기록은 12시간에 한 번만 새로 받는다
 
@@ -166,6 +197,9 @@ def history(iid: str) -> dict:
         if src["type"] == "yahoo":
             f = src.get("factor", 1)
             pts, source = [[m, round(v * f, 4)] for m, v in fetch_yahoo_history(src["ticker"])], f"Yahoo {src['ticker']} 월말 종가"
+        elif src["type"] == "sina":
+            f = src.get("factor", 1)
+            pts, source = [[m, round(v * f, 4)] for m, v in fetch_sina_history(src["symbol"])], f"시나 재경 {src['symbol']} 월말 종가"
         elif src["type"] == "kpa":
             pts, source = kpa_series(src["kind"], src["item"]), "한국제지연합회 월별 수급현황(톤)"
         elif src["type"] == "ratio":
@@ -289,18 +323,18 @@ def collect_market() -> dict:
 
     for ind in inds:
         src = ind["src"]
-        if src["type"] != "yahoo":
+        if src["type"] not in ("yahoo", "sina"):
             continue
         try:
-            y = fetch_yahoo(src["ticker"])
+            y = fetch_yahoo(src["ticker"]) if src["type"] == "yahoo" else fetch_sina(src["symbol"])
             f = src.get("factor", 1)
-            raw[ind["id"]] = {"last": y["last"] * f, "first": y["first"] * f,
+            raw[ind["id"]] = {"last": y["last"] * f, "first": y["first"] * f, "asof": y.get("asof", ""),
                               "series": [s * f for s in y["series"]], "live": True, "stale": False}
             last_good[ind["id"]] = {**raw[ind["id"]], "at": datetime.now().isoformat(timespec="seconds")}
             ok += 1
         except Exception as e:  # 네트워크 · 형식 오류 → 마지막 성공 값으로
             fail += 1
-            log.warning("시세 실패 %s(%s): %s", ind["id"], src["ticker"], e)
+            log.warning("시세 실패 %s(%s): %s", ind["id"], src.get("ticker") or src.get("symbol"), e)
             if ind["id"] in last_good:
                 raw[ind["id"]] = {**last_good[ind["id"]], "live": True, "stale": True}
 
@@ -315,6 +349,10 @@ def collect_market() -> dict:
         if src["type"] == "yahoo" and iid in raw:
             r = raw[iid]
             item.update(value=r["last"], prev=r["first"], series=r["series"], stale=r["stale"], source=f"Yahoo {src['ticker']}")
+        elif src["type"] == "sina" and iid in raw:
+            r = raw[iid]
+            item.update(value=r["last"], prev=r["first"], series=r["series"], stale=r["stale"], note=r.get("asof", ""),
+                        source=f"시나 재경 {src['symbol']} (SHFE 일봉)")
         elif src["type"] == "ratio" and src["num"] in raw and src["den"] in raw:
             a, b = raw[src["num"]], raw[src["den"]]
             item.update(value=a["last"] / b["last"], prev=a["first"] / b["first"], stale=a["stale"] or b["stale"],
