@@ -41,5 +41,13 @@
  {"id": "wastepaper", "name": "폐지 (중국 현물 · 골판지 원료)", "short": "폐지", "group": "종이", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
  {"id": "kpa_cm_dom", "name": "골판지원지 국내 내수 (제지연합회)", "short": "골판지내수", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "내수", "item": "골판지원지"}},
  {"id": "kpa_cm_prod", "name": "골판지원지 국내 생산 (제지연합회)", "short": "골판지생산", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "생산", "item": "골판지원지"}},
- {"id": "kpa_wb_dom", "name": "백판지 국내 내수 (제지연합회)", "short": "백판지내수", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "내수", "item": "백판지"}}
+ {"id": "kpa_wb_dom", "name": "백판지 국내 내수 (제지연합회)", "short": "백판지내수", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "내수", "item": "백판지"}},
+ {"id": "px", "name": "PX 파라자일렌 (정저우선물 연속월)", "short": "PX", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "PX0"}},
+ {"id": "dmt", "name": "DMT 테레프탈산디메틸 (중국 상인 견적 중앙값)", "short": "DMT", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "chdm", "name": "CHDM 사이클로헥산디메탄올 (중국 상인 견적)", "short": "CHDM", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "ibal", "name": "이소부티르알데히드 (TMCD 원료 · 중국 견적 중앙값)", "short": "TMCD원료", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "tbt", "name": "티타늄 촉매 TBT 티탄산테트라부틸 (중국 견적 중앙값)", "short": "Ti촉매", "group": "촉매", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "zinc_cn", "name": "아연 (상해선물 연속월)", "short": "아연", "group": "촉매", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "ZN0"}},
+ {"id": "lithium_cn", "name": "탄산리튬 (광저우선물 연속월)", "short": "리튬", "group": "촉매", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "LC0"}},
+ {"id": "zroc", "name": "지르코늄 촉매 원료 옥시염화지르코늄 46% (중국 견적)", "short": "Zr", "group": "촉매", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}}
 ]

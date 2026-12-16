@@ -204,6 +204,36 @@
    "url": "https://news.google.com/rss/search?q=Suzano+pulp+price+China&hl=en-US&gl=US&ceid=US:en",
    "site": "월 1회만: Suzano 중국 활엽수 펄프 공시가(로이터 인용 기사). 공시가는 「발표」라 실거래가 더 낮을 수 있음 - memo 에 적는다. 주간 채우기 대상 아님(매월 점검 때)",
    "unit": "USD/t"
+  },
+  {
+   "id": "dmt",
+   "url": "https://www.100ppi.com/mprice/plist-1-602-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "chdm",
+   "url": "https://www.100ppi.com/mprice/plist-1-6778-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · 견적이 SK 1곳뿐일 때가 많음",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "ibal",
+   "url": "https://www.100ppi.com/mprice/plist-1-1832-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · TMCD 는 Eastman 단독 생산이라 공개 시세 없음 → 원료로 대신 봄",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "tbt",
+   "url": "https://www.100ppi.com/mprice/plist-1-13303-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "zroc",
+   "url": "https://www.100ppi.com/mprice/plist-1-216-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · 锆46% 등급만",
+   "unit": "CNY/t"
   }
  ],
  "참고_펄프_무료출처": [
@@ -242,5 +272,6 @@
    "url": "https://www.fastmarkets.com/forest-products/pulp/pulp-prices/",
    "쓰임": "유료 - 쓰지 않음(표준 지수라 기사 인용 값만 참고)"
   }
- ]
+ ],
+ "참고_트라이탄": "트라이탄 = DMT(또는 PTA) + CHDM + TMCD 공중합 폴리에스터(Eastman). PX→DMT, 메탄올→DMT, DMT/PTA 수소화→CHDM, 이소부티르알데히드→TMCD. 촉매(Sn·Ti·Zn·Li·Al·Zr)는 수십~수백 ppm 이라 부품 판정에는 넣지 않고 추이만 본다. 2026-12-16 정혁 요청."
 }
