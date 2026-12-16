@@ -1,5 +1,5 @@
 [
- {"id": "screw", "name": "스크류·드럼·볼", "chip": "스크류 PEI·PC", "materials": "울템(PEI), 트라이탄, PPSU, 에코젠, PC, POM", "indicators": ["pc", "bpa", "benzene", "pta", "meg", "naphtha", "px", "dmt", "chdm", "ibal", "methanol"]},
+ {"id": "screw", "name": "스크류·드럼·볼", "chip": "스크류 PEI·PC", "materials": "울템(PEI), 트라이탄, PPSU, 에코젠, PC, POM", "indicators": ["pc", "bpa", "benzene", "pta", "meg", "naphtha", "px", "dmt", "chdm", "ibal", "methanol", "isb"]},
  {"id": "housing", "name": "본체·하우징", "chip": "하우징 ABS·PP", "materials": "ABS, PP", "indicators": ["abs", "pp", "styrene"]},
  {"id": "strainer", "name": "스트레이너·칼날", "chip": "스트레이너 SUS", "materials": "스테인리스(STS304)", "indicators": ["sus_cn", "nickel", "ironore_cn"]},
  {"id": "motor", "name": "모터", "chip": "모터 구리·NdPr", "materials": "구리 코일, 전기강판, 자석", "indicators": ["copper", "crc_cn", "ndpr"]},

@@ -234,6 +234,30 @@
    "url": "https://www.100ppi.com/mprice/plist-1-216-1.html",
    "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · 锆46% 등급만",
    "unit": "CNY/t"
+  },
+  {
+   "id": "isb",
+   "url": "https://www.100ppi.com/mprice/plist-1-4891-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · 98.5~99.8% 등급 섞임",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "sb2o3",
+   "url": "https://www.100ppi.com/mprice/plist-1-1772-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 가장 최근 날짜 견적들의 중앙값(元/吨, 元/千克 은 ×1000). 견적은 상인 호가라 실거래와 다를 수 있음 · 99% 등급",
+   "unit": "CNY/t"
+  },
+  {
+   "id": "geo2",
+   "url": "https://www.100ppi.com/mprice/plist-1-1698-1.html",
+   "site": "100ppi(생의사) 상인 견적표 - 工业级(공업용) 등급, 元/千克 그대로(CNY/kg)",
+   "unit": "CNY/kg"
+  },
+  {
+   "id": "cobalt",
+   "url": "https://www.sunsirs.com/uk/prodetail-602.html",
+   "site": "SunSirs",
+   "unit": "CNY/t"
   }
  ],
  "참고_펄프_무료출처": [
@@ -273,5 +297,6 @@
    "쓰임": "유료 - 쓰지 않음(표준 지수라 기사 인용 값만 참고)"
   }
  ],
- "참고_트라이탄": "트라이탄 = DMT(또는 PTA) + CHDM + TMCD 공중합 폴리에스터(Eastman). PX→DMT, 메탄올→DMT, DMT/PTA 수소화→CHDM, 이소부티르알데히드→TMCD. 촉매(Sn·Ti·Zn·Li·Al·Zr)는 수십~수백 ppm 이라 부품 판정에는 넣지 않고 추이만 본다. 2026-12-16 정혁 요청."
+ "참고_트라이탄": "트라이탄 = DMT(또는 PTA) + CHDM + TMCD 공중합 폴리에스터(Eastman). PX→DMT, 메탄올→DMT, DMT/PTA 수소화→CHDM, 이소부티르알데히드→TMCD. 촉매(Sn·Ti·Zn·Li·Al·Zr)는 수십~수백 ppm 이라 부품 판정에는 넣지 않고 추이만 본다. 2026-12-16 정혁 요청.",
+ "참고_에코젠": "에코젠(SK케미칼) = PTA + EG(MEG) + CHDM + 이소소르비드(ISB, 옥수수 전분 → 소르비톨 → ISB) 공중합 폴리에스터. 촉매는 SK케미칼 특허 기준 Ti(TiO2/SiO2 · 알콕사이드) · Ge · Sb · Al · Sn 계열 [추정 - 에코젠 제품명 특허는 못 찾음], 코발트는 PET 계열 색 보정제로 흔히 씀 [추정]. 2026-12-16 정혁 요청."
 }

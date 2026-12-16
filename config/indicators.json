@@ -46,8 +46,12 @@
  {"id": "dmt", "name": "DMT 테레프탈산디메틸 (중국 상인 견적 중앙값)", "short": "DMT", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "chdm", "name": "CHDM 사이클로헥산디메탄올 (중국 상인 견적)", "short": "CHDM", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "ibal", "name": "이소부티르알데히드 (TMCD 원료 · 중국 견적 중앙값)", "short": "TMCD원료", "group": "트라이탄 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
- {"id": "tbt", "name": "티타늄 촉매 TBT 티탄산테트라부틸 (중국 견적 중앙값)", "short": "Ti촉매", "group": "촉매", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
- {"id": "zinc_cn", "name": "아연 (상해선물 연속월)", "short": "아연", "group": "촉매", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "ZN0"}},
- {"id": "lithium_cn", "name": "탄산리튬 (광저우선물 연속월)", "short": "리튬", "group": "촉매", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "LC0"}},
- {"id": "zroc", "name": "지르코늄 촉매 원료 옥시염화지르코늄 46% (중국 견적)", "short": "Zr", "group": "촉매", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}}
+ {"id": "isb", "name": "이소소르비드 ISB (에코젠 바이오 원료 · 중국 견적 중앙값)", "short": "ISB", "group": "에코젠 원료", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "tbt", "name": "티타늄 촉매 TBT 티탄산테트라부틸 (중국 견적 중앙값)", "short": "Ti촉매", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "zinc_cn", "name": "아연 (상해선물 연속월)", "short": "아연", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "ZN0"}},
+ {"id": "lithium_cn", "name": "탄산리튬 (광저우선물 연속월)", "short": "리튬", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "일 1회 · 자동", "src": {"type": "sina", "symbol": "LC0"}},
+ {"id": "zroc", "name": "지르코늄 촉매 원료 옥시염화지르코늄 46% (중국 견적)", "short": "Zr", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "sb2o3", "name": "안티몬 촉매 삼산화안티몬 (중국 견적)", "short": "Sb촉매", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "geo2", "name": "게르마늄 촉매 이산화게르마늄 (중국 견적)", "short": "Ge촉매", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/kg", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "cobalt", "name": "코발트 (색 보정제 원료 · 중국 현물)", "short": "코발트", "group": "촉매 (트라이탄·에코젠)", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}}
 ]
