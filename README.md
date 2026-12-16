@@ -89,3 +89,8 @@ mat-eye/
 - **구매 액션 [추정]:** 부품마다 인상 대비 · 관찰 · 인하 협상 · 데이터 보강 · 유지 중 하나와 근거 문장. 회사 단가 · 물량은 쓰지 않는 일반 규칙.
 - **알림:** `python -X utf8 tools/alert_digest.py [--weekly] [--save]` — 지난번 알린 뒤 바뀐 부품만 요약. FRIDAY 평일 09:10 예약이 출력을 TeamHub DM 에 올린다(월요일은 주간 요약).
 - **자동 시험:** `python -X utf8 -m unittest discover -s tests -v` (16개, 인터넷 없이 돈다).
+
+## 종이류 (2026-12-16)
+- 가격(중국 현물, SunSirs · 주간 예약이 채움): 골판지원지(prodetail-1250) · 백판지 White cardboard(1319) · 폐지(1254) · 펄프(958). 포장 부품 판정에 연결.
+- 수급(한국제지연합회 월별 수급현황, 무료): `tools/fetch_paper.py` 가 생산 · 내수 · 수출(톤)을 `data/paper_kpa.csv` 에 받는다. 서버가 하루 한 번 자동 실행. 가격이 아니라 물량이라 판정에는 안 쓰고 「전년 같은 달 대비」만 근거에 붙인다(상태 「수급 참고」).
+- 유료라 안 쓰는 곳: Fastmarkets RISI · PIX(가격 수치 비공개), ChemAnalyst(자동 읽기 막힘). 관세청 지류 수입은 공공데이터 키 받은 뒤.

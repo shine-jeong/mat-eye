@@ -162,6 +162,42 @@
    "unit": "CNY/t",
    "url": "https://www.sunsirs.com/uk/prodetail-713.html",
    "site": "SunSirs"
+  },
+  {
+   "id": "corrugated",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-1250.html",
+   "site": "SunSirs (Building materials 목록 sectors-17)"
+  },
+  {
+   "id": "boxboard",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-1319.html",
+   "site": "SunSirs (Building materials 목록 sectors-17)"
+  },
+  {
+   "id": "wastepaper",
+   "unit": "CNY/t",
+   "url": "https://www.sunsirs.com/uk/prodetail-1254.html",
+   "site": "SunSirs (Building materials 목록 sectors-17)"
+  },
+  {
+   "id": "kpa_cm_dom",
+   "url": "http://www.paper.or.kr/sub_5/5_1_2.php",
+   "site": "한국제지연합회 - 주간 채우기 대상 아님. 서버가 하루 한 번 tools/fetch_paper.py 로 자동 수집",
+   "unit": "t/월"
+  },
+  {
+   "id": "kpa_cm_prod",
+   "url": "http://www.paper.or.kr/sub_5/5_1_2.php",
+   "site": "한국제지연합회 - 주간 채우기 대상 아님. 서버가 하루 한 번 tools/fetch_paper.py 로 자동 수집",
+   "unit": "t/월"
+  },
+  {
+   "id": "kpa_wb_dom",
+   "url": "http://www.paper.or.kr/sub_5/5_1_2.php",
+   "site": "한국제지연합회 - 주간 채우기 대상 아님. 서버가 하루 한 번 tools/fetch_paper.py 로 자동 수집",
+   "unit": "t/월"
   }
  ]
 }

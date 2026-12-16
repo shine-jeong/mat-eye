@@ -120,5 +120,22 @@ class DigestTest(unittest.TestCase):
         self.assertEqual(text, "")
 
 
+class VolumeTest(unittest.TestCase):
+    def test_volume_is_info_and_no_fx(self):
+        i = ind("kpa", 12.0, unit="t/월", group="수급", volume=True)
+        server.apply_krw(i, {"cnykrw": ind("cnykrw", 5.0, unit="KRW", group="환율")})
+        self.assertEqual(i["krw"], 12.0)
+        self.assertEqual(server.classify(i), "info")
+
+    def test_volume_not_counted_in_cover(self):
+        with mock.patch.object(server, "load_json", return_value=[
+                {"id": "p", "name": "포장", "chip": "", "materials": "", "indicators": ["a", "v"]}]):
+            a = {**ind("a", -5.0), "krw": -5.0, "status": "down"}
+            v = {**ind("v", 12.7, group="수급", volume=True), "krw": 12.7, "status": "info", "note": "2026-10"}
+            p = server.judge_parts([a, v])[0]
+        self.assertEqual(p["cover"], "1/1")
+        self.assertIn("전년비 +12.7%", p["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

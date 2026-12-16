@@ -18,6 +18,7 @@ MAT-EYE 원소재 상시 탐색 에이전트 — 웹 서버 (Phase 1 MVP)
 from __future__ import annotations
 
 import argparse
+import sys
 import csv
 import json
 import logging
@@ -55,11 +56,11 @@ NEWS_EVERY_SEC = 60 * 60       # 뉴스 받기 주기
 ALERT_PCT, WATCH_PCT, DOWN_PCT = 3.0, 1.0, -3.0   # 경계 / 주의 / 인하 근거 기준(월 변동 %)
 SANITY_PCT = 40.0              # 한 달 변동이 이보다 크면 '확인 필요'(선물 월물 교체 등)
 # 값이 며칠 지나면 '오래된 값'으로 표시할지(지표 freq 글자로 고른다). 2026-12-16 개선
-STALE_DAYS = (("분기", 130), ("월", 45), ("주", 14), ("일", 10))
+STALE_DAYS = (("분기", 130), ("수급", 75), ("월", 45), ("주", 14), ("일", 10))
 # 원화 기준 변동 = (1 + 원소재 변동) × (1 + 환율 변동) − 1. 단위 글자 → 쓰는 환율 지표
 FX_OF_UNIT = (("CNY", "cnykrw"), ("RMB", "cnykrw"), ("USD", "usdkrw"), ("pt", "usdkrw"))
 LABELS = {"alert": "경계", "watch": "주의", "normal": "정상", "down": "하락", "verify": "확인 필요",
-          "none": "값 없음", "nodata": "판정 불가", "partial": "일부 미확인"}
+          "none": "값 없음", "nodata": "판정 불가", "partial": "일부 미확인", "info": "수급 참고"}
 PART_MIN_COVER = 0.5           # 부품 연결 지표 중 변동을 아는 비율이 이보다 낮으면 '일부 미확인'
 
 _lock = threading.Lock()
@@ -165,6 +166,8 @@ def history(iid: str) -> dict:
         if src["type"] == "yahoo":
             f = src.get("factor", 1)
             pts, source = [[m, round(v * f, 4)] for m, v in fetch_yahoo_history(src["ticker"])], f"Yahoo {src['ticker']} 월말 종가"
+        elif src["type"] == "kpa":
+            pts, source = kpa_series(src["kind"], src["item"]), "한국제지연합회 월별 수급현황(톤)"
         elif src["type"] == "ratio":
             a, b = dict(history(src["num"])["points"]), dict(history(src["den"])["points"])
             pts, source = [[m, round(a[m] / b[m], 4)] for m in sorted(a) if m in b and b[m]], "계산 USD/KRW ÷ USD/CNY"
@@ -183,6 +186,31 @@ def history(iid: str) -> dict:
             out["stale"] = True
             return out
         return {"id": iid, "name": ind.get("name"), "unit": ind.get("unit"), "source": "", "points": [], "error": str(e)}
+
+
+PAPER_CSV = DATA / "paper_kpa.csv"
+PAPER_TTL_SEC = 24 * 3600      # 제지연합회 월별 수급은 하루 한 번만 새로 받는다
+
+
+def kpa_series(kind: str, item: str) -> list[list]:
+    """제지연합회 월별 수급(data/paper_kpa.csv) 한 줄 → [["2026-10", 톤], ...]"""
+    out = []
+    for r in read_csv(PAPER_CSV):
+        if r.get("kind") == kind and to_float(r.get(item)) is not None:
+            out.append([f"{int(r['year'])}-{int(r['month']):02d}", to_float(r[item])])
+    return sorted(out)
+
+
+def refresh_paper() -> None:
+    """하루 한 번 tools/fetch_paper.py 로 제지연합회 수급을 새로 받는다. 실패해도 이전 파일을 쓴다."""
+    if PAPER_CSV.exists() and time.time() - PAPER_CSV.stat().st_mtime < PAPER_TTL_SEC:
+        return
+    try:
+        sys.path.insert(0, str(BASE / "tools"))
+        import fetch_paper
+        fetch_paper.main()
+    except Exception as e:
+        log.warning("제지연합회 수급 받기 실패: %s", e)
 
 
 def month_ago_from_log(iid: str, pdate: str, weekly: list[dict]) -> tuple[float | None, str]:
@@ -219,7 +247,7 @@ def stale_info(pdate: str, freq: str, today: date | None = None) -> dict:
 def apply_krw(item: dict, by_id: dict) -> None:
     """원화 기준 변동률(krw)과 쓴 환율 변동(fx)을 붙인다. 환율 지표 자신 · 단위를 모르면 krw = 현지 변동."""
     item["krw"], item["fx"], item["fx_id"] = item.get("change"), None, None
-    if item.get("change") is None or item.get("group") == "환율":
+    if item.get("change") is None or item.get("group") in ("환율", "수급"):
         return
     fx_id = next((f for k, f in FX_OF_UNIT if (item.get("unit") or "").startswith(k)), None)
     fx = by_id.get(fx_id, {}).get("change") if fx_id else None
@@ -234,6 +262,8 @@ def classify(item: dict) -> str:
     chg, krw = item.get("change"), item.get("krw")
     if item.get("value") is None:
         return "none"
+    if item.get("volume"):
+        return "info" if chg is not None else "nodata"     # 물량(수급) 자료: 가격 판정에 쓰지 않는다
     if chg is None:
         return "nodata"                                     # 값은 있으나 한 달 전 값이 없어 판정 불가
     if abs(chg) > SANITY_PCT:
@@ -289,6 +319,17 @@ def collect_market() -> dict:
             a, b = raw[src["num"]], raw[src["den"]]
             item.update(value=a["last"] / b["last"], prev=a["first"] / b["first"], stale=a["stale"] or b["stale"],
                         source="계산 USD/KRW ÷ USD/CNY")
+        elif src["type"] == "kpa":
+            pts = kpa_series(src["kind"], src["item"])
+            if pts:
+                m_last, v_last = pts[-1]
+                y, mo = m_last.split("-")
+                ly = dict(pts).get(f"{int(y) - 1}-{mo}")       # 전년 같은 달
+                item.update(value=v_last, prev=ly, prev_date=f"{int(y) - 1}-{mo}", note=m_last, volume=True,
+                            series=[v for _, v in pts[-12:]], source="한국제지연합회 월별 수급현황")
+                item.update(stale_info(m_last + "-28", ind.get("freq", "")))
+            else:
+                item["note"] = "값 없음"
         elif src["type"] == "manual" and iid in manual:
             m = manual[iid]
             pdate = m.get("date", "").strip()
@@ -330,7 +371,8 @@ def judge_parts(indicators: list[dict]) -> list[dict]:
     by_id = {i["id"]: i for i in indicators}
     parts = []
     for p in load_json("parts.json"):
-        linked = [by_id[x] for x in p["indicators"] if x in by_id]
+        signals = [by_id[x] for x in p["indicators"] if x in by_id and by_id[x].get("volume")]
+        linked = [by_id[x] for x in p["indicators"] if x in by_id and not by_id[x].get("volume")]
         valid = [i for i in linked if i["status"] in ("alert", "watch", "normal", "down")]
         missing = [i for i in linked if i not in valid]
         ups = sorted([i for i in valid if i["krw"] > 0], key=lambda i: -i["krw"])
@@ -352,6 +394,9 @@ def judge_parts(indicators: list[dict]) -> list[dict]:
             reason += " / 인하 근거: " + ", ".join(f"{i['short']} {i['krw']:+.1f}%" for i in downs)
         if missing:
             reason += " / 미확인: " + ", ".join(i["short"] for i in missing)
+        sig = [f"{i['short']} 전년비 {i['change']:+.1f}%({i['note']})" for i in signals if i.get("change") is not None]
+        if sig:
+            reason += " / 수급: " + ", ".join(sig)
         parts.append({**p, "status": status, "score": round(sum(i["krw"] for i in ups), 2),
                       "reason": reason, "nego": bool(downs) and status != "alert",
                       "cover": f"{len(valid)}/{len(linked)}",
@@ -567,6 +612,7 @@ def parts_csv_rows(snap: dict) -> list[list]:
 
 def refresh(news: bool = False) -> dict:
     t0 = time.time()
+    refresh_paper()
     m = collect_market()
     if news or STATE["news_at"] is None or time.time() - STATE["news_at"] > NEWS_EVERY_SEC:
         n = collect_news()

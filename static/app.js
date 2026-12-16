@@ -21,7 +21,7 @@ const fmt = (v) => v == null ? "–" : Math.abs(v) >= 1000 ? v.toLocaleString("k
   : Math.abs(v) >= 100 ? v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) : v.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
 const arrow = (c) => c == null ? "" : (c >= 0 ? "▲" : "▼") + Math.abs(c).toFixed(1) + "%";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const STL = { alert: "경계", watch: "주의", normal: "정상", down: "하락", verify: "확인 필요", none: "값 없음", nodata: "판정 불가", partial: "일부 미확인" };
+const STL = { alert: "경계", watch: "주의", normal: "정상", down: "하락", verify: "확인 필요", none: "값 없음", nodata: "판정 불가", partial: "일부 미확인", info: "수급 참고" };
 const hhmm = (s) => (s || "").slice(11, 16);
 
 function svg(tag, attrs, parent, text) {
@@ -166,7 +166,7 @@ function drawPanels(s) {
   $("collectState").textContent = `수집 상태 · 성공 ${st.sources_ok} / 실패 ${st.sources_total - st.sources_ok}`;
   $("badgeText").textContent = `15분 지연 시세 · 최종 갱신 ${s.updated.slice(5, 16)}${vis.some((i) => i.sample) ? " · 「예」 표시는 예시값" : ""}`;
 }
-const colorOf = (st) => ({ alert: "#ff6b5b", watch: "#f2a04a", down: "#4fe3ff", normal: "#4fe3ff", verify: "#5d7f92", none: "#5d7f92", nodata: "#5d7f92", partial: "#5d7f92" }[st] || "#4fe3ff");
+const colorOf = (st) => ({ alert: "#ff6b5b", watch: "#f2a04a", down: "#4fe3ff", normal: "#4fe3ff", verify: "#5d7f92", none: "#5d7f92", nodata: "#5d7f92", partial: "#5d7f92", info: "#8fb8cc" }[st] || "#4fe3ff");
 function bars(id, arr) {
   const el = $(id);
   if (el.children.length !== arr.length) { el.innerHTML = arr.map(() => "<i></i>").join(""); }

@@ -104,7 +104,7 @@ function drawList(){
   const q=$("q").value.trim().toLowerCase(), vis=S.indicators.filter(i=>!i.hidden&&(!q||(i.name+i.short+i.id).toLowerCase().includes(q)));
   const gs=[...new Set(vis.map(i=>i.group||"기타"))];
   $("list").innerHTML=gs.map(g=>`<div class="grp">${esc(g)}</div>`+vis.filter(i=>(i.group||"기타")===g).map(i=>
-    `<div class="it${cur===i.id?" on":""}" data-id="${i.id}"><span>${esc(i.name)}${i.sample?'<span class="ex">예시</span>':""}</span><small><span class="${cls(i.change)}">${pct(i.change)}</span></small></div>`).join("")).join("");
+    `<div class="it${cur===i.id?" on":""}" data-id="${i.id}"><span>${esc(i.name)}${i.sample?'<span class="ex">예시</span>':""}</span><small><span class="${cls(i.change)}">${i.volume?"전년비 ":""}${pct(i.change)}</span></small></div>`).join("")).join("");
   document.querySelectorAll(".it").forEach(e=>e.onclick=()=>pick(e.dataset.id));
 }
 

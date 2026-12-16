@@ -23,7 +23,7 @@
  {"id": "meg", "name": "MEG 에틸렌글리콜 (DCE)", "short": "MEG", "group": "수지", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
  {"id": "pc", "name": "PC 폴리카보네이트 (중국 현물)", "short": "PC", "group": "수지", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "pa66", "name": "PA66 나일론 (중국 현물)", "short": "PA66", "group": "수지", "unit": "CNY/t", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
- {"id": "pulp", "name": "펄프 (중국 현물 · 목재펄프)", "short": "펄프", "group": "기타", "unit": "CNY/t", "freq": "월 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "pulp", "name": "펄프 (중국 현물 · 목재펄프)", "short": "펄프", "group": "종이", "unit": "CNY/t", "freq": "월 1회 · 수기", "src": {"type": "manual"}},
  {"id": "scfi", "name": "해상운임 SCFI", "short": "SCFI", "group": "물류", "unit": "pt", "freq": "주 1회 · 수기", "src": {"type": "manual"}},
  {"id": "ethylene", "name": "에틸렌 (국제가 · 산업부 분기)", "short": "에틸렌", "group": "수지", "unit": "USD/t", "freq": "분기 · 산업부 공공데이터", "src": {"type": "manual", "quarterly": "에틸렌"}},
  {"id": "propylene", "name": "프로필렌 (국제가 · 산업부 분기)", "short": "프로필렌", "group": "수지", "unit": "USD/t", "freq": "분기 · 산업부 공공데이터", "src": {"type": "manual", "quarterly": "프로필렌"}},
@@ -33,5 +33,11 @@
  {"id": "crc_cn", "name": "냉연 강판 (중국 현물)", "short": "냉연", "group": "금속", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
  {"id": "ironore_cn", "name": "철광석 (중국 현물)", "short": "철광석", "group": "금속", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
  {"id": "sus_cn", "name": "스테인리스 판재 (중국 현물)", "short": "STS", "group": "금속", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
- {"id": "abs", "name": "ABS (중국 현물)", "short": "ABS", "group": "수지", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}}
+ {"id": "abs", "name": "ABS (중국 현물)", "short": "ABS", "group": "수지", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "corrugated", "name": "골판지원지 (중국 현물)", "short": "골판지", "group": "종이", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "boxboard", "name": "백판지 (중국 현물)", "short": "백판지", "group": "종이", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "wastepaper", "name": "폐지 (중국 현물 · 골판지 원료)", "short": "폐지", "group": "종이", "unit": "CNY/t", "freq": "일 1회 · 수기", "src": {"type": "manual"}},
+ {"id": "kpa_cm_dom", "name": "골판지원지 국내 내수 (제지연합회)", "short": "골판지내수", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "내수", "item": "골판지원지"}},
+ {"id": "kpa_cm_prod", "name": "골판지원지 국내 생산 (제지연합회)", "short": "골판지생산", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "생산", "item": "골판지원지"}},
+ {"id": "kpa_wb_dom", "name": "백판지 국내 내수 (제지연합회)", "short": "백판지내수", "group": "수급", "unit": "t/월", "freq": "월 · 수급 · 제지연합회", "src": {"type": "kpa", "kind": "내수", "item": "백판지"}}
 ]
