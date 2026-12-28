@@ -47,6 +47,18 @@ function indLine(ind) {
   const verify = ind.status === "verify" ? " · 확인 필요" : "";
   return { t: `${ind.short} ${fmt(ind.value)} ${ind.unit} ${arrow(ind.change)} 월${verify}`, c: "st-" + ind.status, sample: ind.sample };
 }
+/* ---------- 출처 표시: 지표마다 「어디서 · 언제 값인지」 + 원본 바로가기 ---------- */
+function srcLabel(i) { return i ? `${i.source || "출처 미등록"}${i.asof ? " · 기준 " + i.asof : ""}` : ""; }
+function srcTip(i) { return i ? [`출처: ${i.source || "미등록"}`, i.src_how || "", i.asof ? "값 기준: " + i.asof : "", i.src_url ? "클릭하면 원본 사이트가 열립니다" : ""].filter(Boolean).join(String.fromCharCode(10)) : ""; }
+function srcHTML(i, by) {
+  if (!i) return "";
+  const link = (x) => x.src_url ? `<a class="srcl" href="${esc(x.src_url)}" target="_blank" rel="noopener">${esc(x.source || "원본")} ↗</a>` : `<span>${esc(x.source || "출처 미등록")}</span>`;
+  // 계산값(CNY/KRW 등)은 재료 지표의 원본을 같이 건다
+  const parts = (i.src_parts || []).map((id) => by && by[id]).filter(Boolean);
+  const main = parts.length ? `${esc(i.src_how)} — ${parts.map(link).join(" · ")}` : `${link(i)} <span class="mut">${esc(i.src_how || "")}</span>`;
+  return `<span class="srcb">출처</span> ${main}${i.asof ? ` <span class="mut">· 값 기준 ${esc(i.asof)}</span>` : ""}`;
+}
+function openSrc(i) { if (i && i.src_url) window.open(i.src_url, "_blank", "noopener"); }
 function drawMap(s) {
   const by = Object.fromEntries(s.indicators.map((i) => [i.id, i]));
   const flows = clear("flows"), nodes = clear("nodes"), labels = clear("labels"), box = clear("box"), ex = clear("expoLayer");
@@ -70,7 +82,9 @@ function drawMap(s) {
     svg("text", { x: n.lx, y: n.ly, class: "lab t" }, labels, n.title);
     const lines = n.inds.length ? n.inds.map((i) => indLine(by[i])) : [{ t: n.text || "", c: "st-normal" }];
     lines.forEach((ln, j) => {
-      const t = svg("text", { x: n.lx, y: n.ly + 18 * (j + 1), class: "lab v " + ln.c }, labels, ln.t);
+      const t = svg("text", { x: n.lx, y: n.ly + 18 * (j + 1), class: "lab v src-hover " + ln.c }, labels, ln.t);
+      const ind = by[n.inds[j]];
+      if (ind) { svg("title", {}, t, srcTip(ind)); t.addEventListener("click", () => openSrc(ind)); }
       if (ln.sample) svg("tspan", { class: "smp", dx: 4 }, t, "예");
       flashIfChanged(t, n.inds[j]);
     });
@@ -105,6 +119,9 @@ function drawMap(s) {
   const u = by.usdkrw, c = by.cnykrw;
   $("fx1").textContent = `환율 USD/KRW ${fmt(u?.value)} ${arrow(u?.change)}`;
   $("fx2").textContent = `CNY/KRW ${fmt(c?.value)} · ${u?.stale ? "지연" : "실시간"}`;
+  $("fx3").textContent = `출처 ${u?.source || "–"} ↗${u?.asof ? " · 기준 " + u.asof.slice(5) : ""}`;
+  [["fx1", u], ["fx2", c], ["fx3", u]].forEach(([id, x]) => { const e = $(id); e.querySelectorAll("title").forEach((t) => t.remove()); svg("title", {}, e, srcTip(x)); });
+  $("fx3").onclick = () => openSrc(u); $("fx1").onclick = () => ask("환율"); $("fx2").onclick = () => ask("환율");
   const vis = s.indicators.filter((i) => !i.hidden);
   $("trk1").textContent = `TRACK ${vis.length} · ALERT ${vis.filter((i) => i.status === "alert").length}`;
   $("trk2").textContent = `SCAN ${s.stats.sources_ok} / ${s.stats.sources_total} OK`;
@@ -223,6 +240,7 @@ const ALIAS = { "환율": ["usdkrw", "cnykrw"], "달러": ["usdkrw"], "위안": 
 function ask(q) {
   if (!SNAP) return;
   const ql = q.toLowerCase().trim(); if (!ql) return;
+  if (ql.includes("출처") || ql === "source") return showSources();
   const inds = SNAP.indicators.filter((i) => !i.hidden), hitI = new Set(), hitP = new Set();
   inds.forEach((i) => { if (ql.includes(i.short.toLowerCase()) || i.name.toLowerCase().includes(ql)) hitI.add(i.id); });
   Object.entries(ALIAS).forEach(([k, v]) => { if (ql.includes(k)) v.forEach((x) => hitI.add(x)); });
@@ -233,13 +251,23 @@ function ask(q) {
   let h = `<span class="x" onclick="this.parentNode.classList.remove('show')">✕</span><h3>「${esc(q)}」 찾은 결과</h3>`;
   if (!hitI.size && !hitP.size) h += `<div>찾지 못했어요. 예: 구리 · 모터 · 환율 · 하우징 · NdPr</div>`;
   if (hitI.size) {
-    h += `<table>${[...hitI].map((id) => { const i = by[id]; return i ? `<tr><td>${esc(i.name)}</td><td>${fmt(i.value)} ${esc(i.unit)}${i.sample ? " (예시)" : ""}</td><td class="st-${i.status}">${arrow(i.change)} · ${STL[i.status]}</td></tr>` : ""; }).join("")}</table>`;
+    h += `<table>${[...hitI].map((id) => { const i = by[id]; return i ? `<tr class="hasrc"><td>${esc(i.name)}</td><td>${fmt(i.value)} ${esc(i.unit)}${i.sample ? " (예시)" : ""}</td><td class="st-${i.status}">${arrow(i.change)} · ${STL[i.status]}</td></tr><tr class="srcrow"><td colspan="3">${srcHTML(i, by)}</td></tr>` : ""; }).join("")}</table>`;
   }
   if (hitP.size) {
     h += `<div style="margin-top:6px"><b>영향 받는 부품</b></div><table>${SNAP.parts.filter((p) => hitP.has(p.id)).map((p) => `<tr><td>${esc(p.name)}</td><td class="st-${p.status}">${STL[p.status]}</td><td>${esc(p.reason)}${p.action ? `<br><b>${esc(p.action.title)} [추정]</b> ${esc(p.action.text)}` : ""}</td></tr>`).join("")}</table>`;
   }
   h += `<div class="note">[계산] 월 변동 = (현재 ÷ 1개월 전 − 1) × 100 · 경계 +${SNAP.rules.alert}%↑ · 주의 +${SNAP.rules.watch}%↑ · 인하 근거 ${SNAP.rules.down}%↓<br>[추정] 부품 연결은 일반 착즙기 구조 기준 — 휴롬 BOM 연결 전입니다. 판단은 담당자가 합니다.</div>`;
   const a = $("answer"); a.innerHTML = h; a.classList.add("show");
+}
+function showSources() {
+  const by = Object.fromEntries(SNAP.indicators.map((i) => [i.id, i]));
+  const vis = SNAP.indicators.filter((i) => !i.hidden), auto = vis.filter((i) => i.auto), man = vis.filter((i) => !i.auto);
+  const rows = (L) => L.map((i) => `<tr><td>${esc(i.name)}${i.sample ? ' <span class="mut">(예시값)</span>' : ""}</td><td>${fmt(i.value)} ${esc(i.unit)}</td></tr><tr class="srcrow"><td colspan="2">${srcHTML(i, by)}</td></tr>`).join("");
+  $("answer").innerHTML = `<span class="x" onclick="this.parentNode.classList.remove('show')">✕</span><h3>지표 출처 전체 ${vis.length}개</h3>
+    <div><b>자동 수집 ${auto.length}개</b> <span class="mut">— 15분마다 공개 시세를 받음</span></div><table>${rows(auto)}</table>
+    <div style="margin-top:8px"><b>수기 · 예약 입력 ${man.length}개</b> <span class="mut">— 공개 사이트 값을 주 1회 data/manual.csv 에 입력</span></div><table>${rows(man)}</table>
+    <div class="note">「↗」를 누르면 원본 사이트가 새 창으로 열립니다. 원본 값과 다르면 시차(15분 지연 · 입력 날짜) 때문인지 먼저 「값 기준」 시각을 확인하세요.</div>`;
+  $("answer").classList.add("show");
 }
 $("askForm").addEventListener("submit", (e) => { e.preventDefault(); ask($("askInput").value); });
 document.querySelectorAll(".chips span").forEach((c) => c.onclick = () => { $("askInput").value = c.textContent; ask(c.textContent); });

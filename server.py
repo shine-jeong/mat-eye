@@ -103,7 +103,9 @@ def fetch_yahoo(ticker: str) -> dict:
     if not closes:
         raise ValueError("종가 없음")
     last = res["meta"].get("regularMarketPrice") or closes[-1]
-    return {"last": float(last), "first": float(closes[0]), "series": [round(c, 4) for c in closes[-20:]]}
+    ts = res["meta"].get("regularMarketTime")                  # 마지막 거래 시각(UTC epoch) → 한국 시간
+    asof = time.strftime("%Y-%m-%d %H:%M", time.gmtime(ts + 9 * 3600)) if ts else ""
+    return {"last": float(last), "first": float(closes[0]), "series": [round(c, 4) for c in closes[-20:]], "asof": asof}
 
 
 def fetch_sina_daily(symbol: str) -> list[tuple[str, float]]:
@@ -312,6 +314,39 @@ def classify(item: dict) -> str:
     return "normal"
 
 
+def manual_source_map() -> dict:
+    """config/manual_sources.json → {지표 id: {url, site}} (없거나 깨지면 빈 dict)"""
+    try:
+        d = json.loads((BASE / "config" / "manual_sources.json").read_text(encoding="utf-8"))
+        return {x["id"]: x for x in d.get("items", []) if x.get("id")}
+    except Exception as e:                                       # 출처 표시가 없어도 시세는 계속 보여 준다
+        log.warning("manual_sources.json 읽기 실패: %s", e)
+        return {}
+
+
+def source_meta(src: dict, msrc: dict, names: dict) -> dict:
+    """화면에 보여 줄 출처: src_url(원본 바로가기) · src_how(어떻게 얻었나) · src_parts(계산값이면 재료 지표)"""
+    t = src["type"]
+    if t == "yahoo":
+        return {"src_url": f"https://finance.yahoo.com/quote/{urllib.parse.quote(src['ticker'])}/",
+                "src_how": f"Yahoo Finance 공개 시세 {src['ticker']} · 15분 지연 · 1개월 일봉 종가로 월 변동 계산"}
+    if t == "sina":
+        return {"src_url": f"https://finance.sina.com.cn/futures/quotes/{urllib.parse.quote(src['symbol'])}.shtml",
+                "src_how": f"시나 재경(新浪财经) 중국 선물 연속월 {src['symbol']} 일봉 종가"}
+    if t == "ratio":
+        return {"src_url": "", "src_parts": [src["num"], src["den"]],
+                "src_how": f"계산값 = {names.get(src['num'], src['num'])} ÷ {names.get(src['den'], src['den'])}"}
+    if t == "kpa":
+        return {"src_url": "http://www.paper.or.kr/sub_5/5_1_2.php", "src_how": "한국제지연합회 월별 수급현황(공개 통계)"}
+    if t == "manual":
+        m = msrc.get(src.get("_id", ""), {})
+        site = m.get("site", "")
+        return {"src_url": m.get("url", ""),
+                "src_how": (f"{site} 공개 시세를 주 1회 예약 작업이 data/manual.csv 에 입력" if site
+                            else "수기 입력(data/manual.csv) — 공개 출처 미등록")}
+    return {"src_url": "", "src_how": ""}
+
+
 def collect_market() -> dict:
     inds = load_json("indicators.json")
     manual = {r["id"].strip(): r for r in read_csv(DATA / "manual.csv") if r.get("id")}
@@ -341,6 +376,7 @@ def collect_market() -> dict:
     last_good_path.write_text(json.dumps(last_good, ensure_ascii=False), encoding="utf-8")
 
     out = []
+    msrc, names = manual_source_map(), {i["id"]: i["name"] for i in inds}
     for ind in inds:
         src, iid = ind["src"], ind["id"]
         item = {k: ind.get(k) for k in ("id", "name", "short", "group", "unit", "freq", "where", "hidden")}
@@ -348,7 +384,8 @@ def collect_market() -> dict:
                     auto=src["type"] != "manual")
         if src["type"] == "yahoo" and iid in raw:
             r = raw[iid]
-            item.update(value=r["last"], prev=r["first"], series=r["series"], stale=r["stale"], source=f"Yahoo {src['ticker']}")
+            item.update(value=r["last"], prev=r["first"], series=r["series"], stale=r["stale"], source=f"Yahoo {src['ticker']}",
+                        asof=r.get("asof", ""))
         elif src["type"] == "sina" and iid in raw:
             r = raw[iid]
             item.update(value=r["last"], prev=r["first"], series=r["series"], stale=r["stale"], note=r.get("asof", ""),
@@ -380,6 +417,11 @@ def collect_market() -> dict:
             item.update(stale_info(pdate, ind.get("freq", "")))
         else:
             item["note"] = "값 없음"
+        item.update(source_meta({**src, "_id": iid}, msrc, names))
+        if src["type"] == "ratio" and src["num"] in raw:
+            item["asof"] = raw[src["num"]].get("asof", "")
+        if not item.get("asof"):
+            item["asof"] = item.get("note", "") if item["note"] != "값 없음" else ""   # 수기 · 시나 · 제지연합회 = 값 날짜
         if item["value"] is not None and item.get("prev"):
             item["change"] = round((item["value"] / item["prev"] - 1) * 100, 2)   # 월 변동(%) = (현재 ÷ 1개월 전 − 1) × 100
         out.append(item)

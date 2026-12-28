@@ -61,7 +61,7 @@ function draw(){
   <td>${I.map(i=>`<div>${esc(i.name)}</div>`).join("")}</td>
   <td>${I.map(i=>`<div><b>${fmt(i.value)}</b> <small class="s">${esc(i.unit)}</small>${i.sample?'<span class="ex">예시</span>':""}${i.old?`<span class="old" title="값 날짜 ${esc(i.note)}">오래됨 ${i.age_days}일</span>`:""}</div>`).join("")}</td>
   <td>${I.map(i=>`<div class="st-${i.status}">${i.volume?"전년비 ":""}${ar(i.change)}${i.krw!=null&&i.fx!=null?`<span class="kr">원화 ${ar(i.krw)}</span>`:""}${["verify","nodata"].includes(i.status)?" "+L[i.status]:""}</div>`).join("")}</td>
-  <td>${I.map(i=>`<div class="m" style="font-size:13px">${esc(i.source||"–")} · ${esc(i.freq)}</div>`).join("")}</td>
+  <td>${I.map(i=>`<div class="m" style="font-size:13px" title="${esc((i.src_how||"")+(i.asof?" · 값 기준 "+i.asof:""))}">${i.src_url?`<a href="${esc(i.src_url)}" target="_blank" rel="noopener" style="color:#4fe3ff">${esc(i.source||"원본")} ↗</a>`:esc(i.source||"–")} · ${esc(i.freq)}${i.asof?`<br><small class="s">기준 ${esc(i.asof)}</small>`:""}</div>`).join("")}</td>
   <td><span class="st-${p.status}"><span class="dot"></span>${L[p.status]}</span> <small class="s">근거 ${esc(p.cover||"")}</small> ${esc(p.reason)}${p.action?`<div class="act ${p.action.kind}"><b>${esc(p.action.title)} [추정]</b>${esc(p.action.text)}</div>`:""}</td></tr>`}).join("");
 }
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));draw()});

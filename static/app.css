@@ -183,3 +183,13 @@ svg.map{position:absolute;left:0;top:0;z-index:2}
 .applyPop .mut{font-size:12px}
 .applyPop .ft{margin:10px 16px 0;display:flex;justify-content:space-between;align-items:center}
 .applyPop button{background:transparent;border:1px solid #ffb547;color:#ffd27a;font:13px "Malgun Gothic";padding:4px 14px;cursor:pointer}
+
+/* 출처 표시 (2026-12-28) */
+.answer tr.hasrc td{border-bottom:none;padding-bottom:2px}
+.answer tr.srcrow td{white-space:normal;font-size:.8em;color:#bfe3f2;padding-top:0;padding-bottom:8px}
+.srcb{display:inline-block;border:1px solid #2a7aa3;color:#4fe3ff;font-size:.9em;padding:0 5px;margin-right:3px;border-radius:2px}
+a.srcl{color:#4fe3ff;text-decoration:underline;text-underline-offset:2px}
+a.srcl:hover{color:#fff;text-shadow:0 0 6px #4fe3ff}
+.src-hover,#fx1,#fx2,.src-link{cursor:pointer;pointer-events:auto}
+.src-hover:hover{text-decoration:underline}
+.src-link{text-decoration:underline}
