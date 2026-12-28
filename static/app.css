@@ -111,14 +111,17 @@ svg.map{position:absolute;left:0;top:0;z-index:2}
 @keyframes tick{to{transform:translateX(-100%)}}
 
 /* 도우미 답 카드 */
-.answer{position:absolute;left:400px;top:150px;width:520px;max-height:420px;overflow:auto;z-index:15;display:none;padding:16px 18px;
- background:rgba(4,22,40,.95);border:1px solid #4fe3ff;box-shadow:0 0 30px rgba(79,227,255,.35);font-size:14px;line-height:1.6}
+.answer{--ui:1;position:absolute;left:380px;top:110px;width:calc(640px * var(--ui));max-height:700px;overflow:auto;z-index:15;display:none;padding:18px 22px;
+ background:rgba(4,22,40,.97);border:1px solid #4fe3ff;box-shadow:0 0 30px rgba(79,227,255,.35);font-size:calc(17px * var(--ui));line-height:1.65;color:#f2fbff}
 .answer.show{display:block;animation:pop .25s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-8px)}}
-.answer h3{margin:0 0 8px;font-size:16px;color:#4fe3ff}
-.answer .x{position:absolute;right:10px;top:6px;cursor:pointer;color:#9cc8dc;font-size:18px}
-.answer table{width:100%;border-collapse:collapse;margin:6px 0}.answer td{border-bottom:1px solid #14405c;padding:4px 6px}
-.answer .note{font-size:12px;color:#9cc8dc}
+/* 랩탑 등 작은 화면은 전체가 축소되므로 --ui 로 답 카드 글자만 되돌려 키움(app.js fit) */
+.answer h3{margin:0 0 10px;font-size:1.25em;color:#4fe3ff}
+.answer .x{position:absolute;right:12px;top:8px;cursor:pointer;color:#9cc8dc;font-size:1.3em}
+.answer table{width:100%;border-collapse:collapse;margin:8px 0}.answer td{border-bottom:1px solid #14405c;padding:7px 8px;vertical-align:top}
+.answer td:first-child,.answer td[class^="st-"]{white-space:nowrap}
+.answer td[class^="st-"]{font-weight:bold}
+.answer .note{font-size:.82em;color:#a9d3e6;margin-top:6px}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:30;background:#04121f;border:1px solid #4fe3ff;padding:6px 16px;font-size:13px;display:none}
 
 /* 휴롬에 가장 영향 큰 소식 1건 — 주황 강조 카드 */

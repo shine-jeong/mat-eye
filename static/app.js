@@ -13,6 +13,8 @@ function fit() {
   st.style.transform = `scale(${s})`;
   st.style.left = (innerWidth - 1880 * s) / 2 + "px";
   st.style.top = (innerHeight - 900 * s) / 2 + "px";
+  // 답 카드(찾기 결과)는 축소된 만큼 글자를 되돌려 키운다 — 실제 글자 크기를 약 15px 이상으로(최대 1.4배)
+  const ans = $("answer"); if (ans) ans.style.setProperty("--ui", Math.min(1.4, Math.max(1, 0.9 / s)).toFixed(3));
 }
 addEventListener("resize", fit); fit();
 
