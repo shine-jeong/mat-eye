@@ -90,21 +90,35 @@ function drawMap(s) {
     });
   });
 
-  // 중국 거래소 상자
-  const b = s.map.box, h = 30 + 18 * b.inds.length;
+  // 중국 거래소 상자 — 아래 패널 · 본사 카드와 같은 모양(깎인 모서리 · 옅은 테두리 빛 · 모서리 표식 · 작은 영문 머리)
+  // (2026-12-31 정혁 msg_ba5592e8: 「뜬금없이 튀는 디자인, 전체 화면에 맞게」) 옛 코드 docs/before_box/app.js
+  const b = s.map.box, W = 262, RH = 17.5, top = 48, h = top + RH * b.inds.length + 8, C = 14;
   const gb = svg("g", { transform: `translate(${b.x},${b.y})` }, box);
-  svg("rect", { width: 262, height: h, fill: "rgba(4,24,42,.9)", stroke: "#4fe3ff", "stroke-opacity": ".55" }, gb);
-  const bar = svg("rect", { width: 70, height: 3, fill: "#4fe3ff" }, gb);
-  svg("animate", { attributeName: "x", values: "0;192;0", dur: "5s", repeatCount: "indefinite" }, bar);
-  svg("text", { x: 10, y: 21, "font-size": 13, "font-weight": 800, fill: "#4fe3ff", "letter-spacing": 1 }, gb, b.title);
+  const defs = svg("defs", {}, gb);
+  const gf = svg("filter", { id: "boxGlow", x: "-20%", y: "-20%", width: "140%", height: "140%" }, defs);
+  svg("feDropShadow", { dx: 0, dy: 0, stdDeviation: 8, "flood-color": "#4fe3ff", "flood-opacity": ".18" }, gf);
+  const shape = `M${C} 0H${W}V${h - C}L${W - C} ${h}H0V${C}Z`;
+  svg("path", { d: shape, fill: "rgba(6,28,48,.84)", stroke: "#4fe3ff", "stroke-opacity": ".45", filter: "url(#boxGlow)" }, gb);
+  // 모서리 표식(본사 카드와 같은 것)
+  svg("path", { d: `M${W - 12} 0h12v12 M0 ${h - 12}v12h12`, fill: "none", stroke: "#4fe3ff", "stroke-width": 2 }, gb);
+  // 위쪽을 오가는 빛줄(아래 패널과 같은 것)
+  const bar = svg("rect", { x: C, width: 50, height: 2.5, fill: "#4fe3ff", style: "filter:drop-shadow(0 0 5px #4fe3ff)" }, gb);
+  svg("animate", { attributeName: "x", values: `${C};${W - 50};${C}`, dur: "4s", repeatCount: "indefinite" }, bar);
+  // 머리: 작은 영문 표식 + 제목
+  svg("text", { x: 14, y: 20, "font-family": "Bahnschrift,Malgun Gothic", "font-size": 10.5, "font-weight": 800, fill: "#4fe3ff", "letter-spacing": 2 }, gb, "CN EXCHANGE");
+  svg("text", { x: W - 12, y: 20, "font-family": "Consolas,monospace", "font-size": 10, fill: "#7fd9f5", "text-anchor": "end", "letter-spacing": 1 }, gb, "CNY/t · 월 · 수기");
+  svg("text", { x: 14, y: 39, "font-size": 15, "font-weight": 900, fill: "#e9fbff", style: "text-shadow:0 0 10px rgba(79,227,255,.35)" }, gb, b.title);
+  svg("path", { d: `M14 ${top - 4}H${W - 12}`, stroke: "#14405c" }, gb);
   b.inds.forEach((id, j) => {
-    const i = by[id] || {}, y = 42 + 18 * j;
-    svg("text", { x: 10, y, "font-size": 13, "font-weight": 700, fill: "#e4f7ff" }, gb, i.short || id);
-    svg("text", { x: 92, y, "font-size": 12.5, "font-weight": 700, fill: "#e4f7ff" }, gb, fmt(i.value));
-    const t = svg("text", { x: 252, y, "font-size": 12.5, "font-weight": 700, "text-anchor": "end", class: "st-" + (i.status || "none") }, gb, arrow(i.change) + (i.sample ? " 예" : ""));
+    const i = by[id] || {}, y = top + 14 + RH * j;
+    if (j) svg("path", { d: `M14 ${y - 13}H${W - 12}`, stroke: "#0f3049", "stroke-dasharray": "2 3" }, gb);
+    const row = svg("g", { class: "src-hover" }, gb);
+    svg("text", { x: 14, y, "font-size": 12.5, "font-weight": 700, fill: "#b9dcec" }, row, i.short || id);
+    svg("text", { x: 168, y, "font-family": "Bahnschrift,Consolas,monospace", "font-size": 13, "font-weight": 700, fill: "#e4f7ff", "text-anchor": "end" }, row, fmt(i.value));
+    const t = svg("text", { x: W - 12, y, "font-family": "Bahnschrift,Consolas,monospace", "font-size": 12.5, "font-weight": 700, "text-anchor": "end", class: "st-" + (i.status || "none") }, row, arrow(i.change) + (i.sample ? " 예" : ""));
+    if (by[id]) { svg("title", {}, row, srcTip(i)); row.addEventListener("click", () => openSrc(i)); }
     flashIfChanged(t, id);
   });
-  svg("text", { x: b.x, y: b.y + h + 14, "font-size": 11, fill: "#8fb8cc", class: "lab" }, box, "단위 CNY/t · 월 변동 · 수기 입력(data/manual.csv)");
 
   // 전시회 개최지
   s.map.expo.forEach((e) => {
