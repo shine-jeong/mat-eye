@@ -116,7 +116,7 @@
  <div class="pipe">
   <div class="cap g">MAT-EYE PIPELINE <small>세 패널 공통 4단계</small></div>
   <div class="steps" id="steps"><div><i>01</i>공개 시세 받기</div><div><i>02</i>출처 교차 확인</div><div><i>03</i>부품 영향 판정</div><div><i>04</i>담당자 검토</div></div>
-  <div class="links"><a href="/detail">부품·원재료 연결표 →</a><a href="/resin" style="color:#4fe3ff;border-color:#4fe3ff">수지 국가별 단가 →</a><a id="collectState">수집 상태 …</a></div>
+  <div class="links"><a href="/detail">부품·원재료 연결표 →</a><a id="collectState">수집 상태 …</a></div>
   <div class="leg"><span class="g">│</span> 막대 높이는 월 변동폭(%)<br><span class="o">◆</span> 원재료 산지 · 거래소 위치(시세 기준지)<br><span style="color:#9fd8ff">◇</span> 원소재 전시회 개최지 · <span class="mut">「예」= 예시값</span></div>
  </div>
 
@@ -132,7 +132,7 @@
   <div class="tags" id="newsTags" style="display:none"></div>
  </div>
 
- <div class="panel" style="left:1058px">
+ <div class="panel" style="left:958px">
   <div class="top"><span class="cap2 g">MARKET<small>시장 시세</small></span><span class="pill g">● <span class="blink">실시간 수집 중</span></span></div>
   <h2>원소재 시세 탐색 <a href="/market">들어가기 →</a></h2>
   <div class="kpi"><div><small>추적 지표</small><b id="kTrack">–</b><span class="u">개</span><em id="kTrackE"></em></div><div><small>경계 (월 +3%↑)</small><b class="r" id="kAlert">–</b><span class="u">개</span><em id="kAlertE"></em></div><div><small>오늘 받은 값</small><b id="kToday">–</b><span class="u">건</span><em id="kTodayE"></em></div></div>
@@ -141,13 +141,23 @@
   <div class="tags" id="mTags"></div>
  </div>
 
- <div class="panel" style="left:1460px">
+ <div class="panel" style="left:1260px">
   <div class="top"><span class="cap2" style="color:#f2a04a">IMPACT<small>부품 원가 영향</small></span><span class="pill" style="border-color:#6b5a26;color:#f2c14a" id="iPill">◐ 검토 대기 –</span></div>
   <h2>부품 영향 판정 <a style="color:#f2a04a" href="/detail">들어가기 →</a></h2>
   <div class="kpi"><div><small>연결 부품 분류</small><b id="kParts">–</b><span class="u">개</span><em>착즙기 일반 구조</em></div><div><small>영향 큼</small><b class="r" id="kBig">–</b><span class="u">개</span><em id="kBigE"></em></div><div><small>인하 협상 근거</small><b class="y" id="kNego">–</b><span class="u">건</span><em id="kNegoE"></em></div></div>
   <div class="bars" id="iBars"></div>
   <div class="row"><span><span class="r">■</span> 경계</span><span><span class="y">■</span> 주의</span><span><span class="g">■</span> 정상</span><span class="mut">막대 = 오른 지표 변동 합</span></div>
   <div class="tags" id="iTags" style="font-size:11.5px"></div>
+ </div>
+
+ <!-- 수지 국가별 단가 패널 (2026-12-31 정혁 msg_3160baef: 다른 세 패널처럼 메인에) — 데이터 /api/resin -->
+ <div class="panel" style="left:1562px">
+  <div class="top"><span class="cap2" style="color:#b48cff">RESIN<small>수지 단가</small></span><span class="pill" style="border-color:#4b3a73;color:#c9b0ff" id="rPill">◇ 주간 · 월</span></div>
+  <h2>수지 국가별 단가 <a style="color:#c9b0ff" href="/resin">들어가기 →</a></h2>
+  <div class="kpi"><div><small>추적 수지</small><b id="kResin">–</b><span class="u">종</span><em id="kResinE"></em></div><div><small>값 있는 칸</small><b id="kCells">–</b><span class="u">칸</span><em id="kCellsE"></em></div><div><small>오름 (+1%↑)</small><b class="r" id="kRUp">–</b><span class="u">개</span><em id="kRUpE"></em></div></div>
+  <div class="bars" id="rBars"></div>
+  <div class="row"><span><span class="r">■</span> 오름</span><span><span class="g">■</span> 내림·보합</span><span class="mut">막대 = 주간 변동 · USD/kg</span></div>
+  <div class="tags" id="rTags" style="font-size:11.5px"></div>
  </div>
 
  <div class="foot"><span class="cap g">MAT-EYE <small>원소재를 보는 눈</small></span><div class="ticker"><div id="ticker">소식을 받는 중…</div></div><span class="mut" style="font-size:12px;white-space:nowrap">판단은 담당자가 합니다</span></div>

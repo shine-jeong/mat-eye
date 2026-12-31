@@ -197,7 +197,7 @@ function countTo(id, to) { // 숫자가 올라가며 바뀌는 효과
   const el = $(id), from = parseInt(el.textContent) || 0;
   if (from === to) { el.textContent = to; return; }
   const t0 = performance.now();
-  const step = (t) => { const p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(from + (to - from) * p); if (p < 1) requestAnimationFrame(step); };
+  const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = Math.round(from + (to - from) * p); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
@@ -219,10 +219,29 @@ async function load() {
     render(await r.json());
   } catch (e) { toast("서버에 연결하지 못했어요 — 서버 창(run.bat)이 켜져 있는지 확인하세요"); }
 }
+/* ---------- 수지 국가별 단가 패널 ----------
+   /api/resin 의 수지마다 「대표 값」 = 아시아 국제가(ASIA) → 없으면 중국 현물(CN_SPOT) → 없으면 첫 값.
+   변동은 그 칸의 change(직전 대비 %). 오름 = +1% 이상. 수입 단가(국가별)는 관세청 키가 들어오면 채워진다. */
+async function loadResin() {
+  try { const r = await fetch("/api/resin", { cache: "no-store" }); if (r.ok) drawResin(await r.json()); } catch (e) { /* 패널만 비워 둔다 */ }
+}
+function drawResin(R) {
+  const pick = (row) => { const c = row.cells || {}; for (const k of ["ASIA", "CN_SPOT", ...Object.keys(c)]) if (c[k] && c[k].value != null) return { k, ...c[k] }; return null; };
+  const colName = Object.fromEntries((R.columns || []).map((c) => [c.code, c.name]));
+  const rows = (R.rows || []).map((r) => ({ r, v: pick(r) }));
+  const has = rows.filter((x) => x.v), cells = rows.reduce((n, x) => n + Object.values(x.r.cells || {}).filter((c) => c.value != null).length, 0);
+  const total = rows.length * (R.columns || []).length, up = has.filter((x) => (x.v.change || 0) >= 1);
+  countTo("kResin", rows.length); $("kResinE").textContent = `값 있음 ${has.length}종`;
+  countTo("kCells", cells); $("kCellsE").textContent = `전체 ${total}칸 · ${R.has_import ? "수입가 있음" : "수입가 대기"}`;
+  countTo("kRUp", up.length); $("kRUpE").textContent = up.map((x) => x.r.name.split(" ")[0]).join("·") || "없음";
+  const sorted = [...has].sort((a, b) => (b.v.change || 0) - (a.v.change || 0));
+  bars("rBars", sorted.map((x) => ({ h: Math.min(100, 10 + Math.abs(x.v.change || 0) * 8), c: (x.v.change || 0) >= 1 ? "#ff6b5b" : "#4fe3ff", t: `${x.r.name} ${x.v.value.toFixed(2)} USD/kg ${arrow(x.v.change)} · ${colName[x.v.k] || x.v.k}` })));
+  $("rTags").innerHTML = sorted.slice(0, 8).map((x) => `<span class="${(x.v.change || 0) >= 1 ? "alert" : (x.v.change || 0) <= -1 ? "down" : ""}" title="${esc(colName[x.v.k] || x.v.k)} · 기준 ${esc(x.v.period || "")}">${esc(x.r.name.split(" ")[0])} ${x.v.value.toFixed(2)} ${arrow(x.v.change)}</span>`).join("");
+}
 function render(s) {
   const old = SNAP; SNAP = s;
   nextAt = new Date(s.updated.replace(" ", "T")).getTime() + s.next_sec * 1000;
-  drawMap(s); drawPanels(s); applyCheck(s);
+  drawMap(s); drawPanels(s); applyCheck(s); loadResin();
   prevVals = Object.fromEntries(s.indicators.map((i) => [i.id, i.value]));
   if (old && old.updated !== s.updated) toast(`새 시세를 받았어요 · ${hhmm(s.updated)}`);
   firstDraw = false;
