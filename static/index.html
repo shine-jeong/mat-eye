@@ -90,16 +90,17 @@
     <clipPath id="hqClip"><rect x="1592" y="188" width="218" height="120" rx="3"/></clipPath>
     <linearGradient id="hqFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061a2c" stop-opacity="0"/><stop offset=".55" stop-color="#061a2c" stop-opacity="0"/><stop offset="1" stop-color="#04182a" stop-opacity=".92"/></linearGradient>
     <linearGradient id="hqScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe3ff" stop-opacity="0"/><stop offset=".5" stop-color="#4fe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#4fe3ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="hqMaskX" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".22" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="hqMask"><rect x="1592" y="188" width="218" height="120" fill="url(#hqMaskX)"/></mask>
     <filter id="hqBox" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#4fe3ff" flood-opacity=".35"/></filter>
    </defs>
-   <rect x="1592" y="188" width="218" height="120" rx="3" fill="#061a2c" filter="url(#hqBox)"/>
-   <g clip-path="url(#hqClip)">
+   <g clip-path="url(#hqClip)" mask="url(#hqMask)">
     <image href="hurom-hq.jpg" x="1592" y="188" width="218" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="1592" y="188" width="218" height="120" fill="#0a3a5c" opacity=".12"/>
     <rect x="1592" y="188" width="218" height="120" fill="url(#hqFade)"/>
     <rect x="1592" y="188" width="218" height="18" fill="url(#hqScan)"><animate attributeName="y" values="170;308" dur="4s" repeatCount="indefinite"/></rect>
    </g>
-   <rect x="1592" y="188" width="218" height="120" rx="3" fill="none" stroke="#4fe3ff" stroke-opacity=".6"/>
+   <rect x="1592" y="188" width="218" height="120" rx="3" fill="none" stroke="#4fe3ff" stroke-opacity=".28"/>
+   <path d="M1592 314h40" stroke="#4fe3ff" stroke-opacity=".7" stroke-width="1"/>
    <path d="M1592 200v-12h12 M1798 188h12v12 M1810 296v12h-12 M1604 308h-12v-12" fill="none" stroke="#4fe3ff" stroke-width="2.2"/>
    <circle cx="1602" cy="297" r="3" fill="#5cff8a"><animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
    <text x="1610" y="301" font-family="Consolas,monospace" font-size="10" fill="#e9fbff" letter-spacing="1.2">HUROM HQ · GIMHAE</text>
