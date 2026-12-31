@@ -34,6 +34,10 @@ td.v b{font-size:15px}td.v small{display:block;font-size:12px}
 td.none{color:#4b6f84;font-size:12px}
 .up3{background:rgba(255,110,90,.22)}.up1{background:rgba(242,193,74,.16)}.dn3{background:rgba(79,227,255,.16)}
 .st-up3{color:#ff8f80}.st-up1{color:#f2c14a}.st-dn3{color:#6fe8ff}.st-flat{color:#b9dcec}
+.tr{display:inline-block;font:700 10px Consolas,monospace;width:14px;line-height:14px;margin-left:4px;vertical-align:2px;border:1px solid}
+.tr.A{color:#5cff8a;border-color:#2f8a52}.tr.B{color:#f2c14a;border-color:#8a6d2a}.tr.C{color:#8fb8cc;border-color:#3d5c6e}
+td.tB b{opacity:.85}td.tC{opacity:.5}td.tC:hover{opacity:.9}
+.lg{font-size:12.5px;color:#b9dcec;margin:10px 0 0}.lg .tr{margin:0 3px 0 10px}
 .sm{font-size:10.5px;border:1px solid #8fb8cc;color:#8fb8cc;padding:0 3px;margin-left:3px}
 .panel{margin-top:14px;border:1px solid rgba(79,227,255,.45);background:rgba(6,28,48,.72);padding:12px 16px;display:none}
 .panel h3{margin:0 0 6px;font-size:18px}.panel .m{font-size:13px}
@@ -55,15 +59,20 @@ td.none{color:#4b6f84;font-size:12px}
 <table><thead id="th"></thead><tbody id="tb"></tbody></table>
 <div class="panel" id="panel"><h3 id="pt"></h3><div class="m" id="pm"></div><svg id="chart" width="100%" height="190"></svg></div>
 <div class="note">
- [계산] 수입 단가(USD/kg) = 그 달 그 나라에서 들어온 수입금액(USD) ÷ 수입중량(kg) · 한국 수출 단가 = 모든 나라로 나간 수출금액 합 ÷ 수출중량 합 · 원/kg = USD/kg × USD/KRW(지금 환율)<br>
- [계산] 중국 현물 USD/kg = CNY/t ÷ USD/CNY ÷ 1,000 · 변동(%) = (최근 ÷ 직전 − 1) × 100 (중국 현물은 약 1개월 전, 수입·수출 단가는 전월) · 색: +3% 이상 붉음 · +1% 이상 노랑 · −3% 이하 파랑<br>
+ [계산] 수입 단가(USD/kg) = 최근 3개월 그 나라 수입금액 합(USD) ÷ 수입중량 합(kg) (가중평균 — 한 달 값은 물량·등급에 따라 튀어서 쓰지 않음) · 한국 수출 단가 = 모든 나라 수출금액 합 ÷ 수출중량 합(3개월) · 원/kg = USD/kg × USD/KRW(지금 환율)<br>
+ [계산] 변동(%) = (최근 3개월 평균 ÷ 그 전 3개월 평균 − 1) × 100 · 중국 현물 · 아시아 국제가는 직전 발표 대비 · 중국 현물 USD/kg = CNY/t ÷ USD/CNY ÷ 1,000 · 색(A등급만): +3% 이상 붉음 · +1% 이상 노랑 · −3% 이하 파랑<br>
+ [신뢰도] <b style="color:#5cff8a">A 판정 근거</b> = 3개월 물량 3톤 이상 · 앞 3개월도 3톤 이상 · 월 단가 출렁임(변동계수) 0.35 이하 · 국제 공개 시세(아시아 → 중국 현물) 변동과 15%p 안 · <b style="color:#f2c14a">B 참고</b> = 출렁임 큼 · 공개 시세와 어긋남 · 품목번호에 다른 수지 섞임(특수) · <b style="color:#8fb8cc">C 제외</b> = 물량 3톤 미만 · 최근 3개월 거래 없음 · 같은 수지 다른 나라 중앙값과 3배 넘게 차이(등급·품목 섞임 의심). 칸을 누르면 까닭이 나옵니다.<br>
  [추정] 중국 현물은 중국 내수 거래가(부가세 13% 포함으로 알려짐)라 수입 단가(CIF, 세금 없음)보다 높게 보일 수 있습니다. 방향 비교용으로 보세요.<br>
- [확인 필요] 「소량」은 그 달 수입이 1톤 미만이라 단가가 튈 수 있습니다. 주황 「특수」 수지는 품목번호가 다른 수지와 섞여 있어 실제 구매 단가와 차이가 큽니다(실제 단가 연결은 다음 단계).
+ [확인 필요] 주황 「특수」 수지는 품목번호가 다른 수지와 섞여 있어 실제 구매 단가와 차이가 큽니다(실제 단가 연결은 다음 단계).
 </div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 let T=null,F="all",U="usd",SEL=null;
 const cls=c=>c==null?"":c>=3?"up3":c>=1?"up1":c<=-3?"dn3":"";
+// 판정(색 · 오름/내림 개수)은 신뢰도 A 칸만. B=방향 참고, C=판정 제외 (2026-12-31 정혁 msg_31016162)
+const judge=x=>x&&(x.trust||"A")==="A"?x.change:null;
+const TRN={A:"판정 근거",B:"참고(방향만)",C:"판정 제외"};
+const per=x=>x.window&&x.window.includes("~")?ym(x.window.split("~")[0])+"~"+x.window.split("~")[1].slice(4):ym(x.period);
 const ar=c=>c==null?"":(c>=0?"▲":"▼")+Math.abs(c).toFixed(1)+"%";
 const val=v=>v==null?"–":U==="usd"?v.toFixed(2):T.usdkrw?Math.round(v*T.usdkrw).toLocaleString("ko-KR"):"–";
 const ym=p=>p&&p.length===6?p.slice(0,4)+"."+p.slice(4):p||"";
@@ -72,9 +81,10 @@ function draw(){
  document.getElementById("sys").innerHTML=`SYS ▸ RESIN GRID<br>USD/CNY ${T.usdcny?.toFixed(3)??"–"} · USD/KRW ${T.usdkrw?.toFixed(1)??"–"}<br>수입 통계 ${T.import_updated??"아직 없음"}`;
  const all=T.rows.flatMap(r=>Object.values(r.cells)).filter(c=>c.value!=null);
  const k=(t,v,c,e)=>`<div class="k"><small>${t}</small><b class="${c||""}">${v}</b><small>${e||""}</small></div>`;
- const up=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>c.change>=3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
- const dn=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>c.change<=-3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
- document.getElementById("kpis").innerHTML=k("수지 종류",T.rows.length,"c")+k("값 있는 칸",all.length+" / "+T.rows.length*C.length,"c")+k("+3% 이상 오름",up.length,"st-up3",up.slice(0,3).join(" · "))+k("−3% 이하 내림 · 인하 근거",dn.length,"st-dn3",dn.slice(0,3).join(" · "));
+ const up=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>judge(c)>=3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
+ const dn=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>judge(c)<=-3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
+ document.getElementById("kpis").innerHTML=k("수지 종류",T.rows.length,"c")+k("값 있는 칸",all.length+" / "+T.rows.length*C.length,"c")+k("+3% 이상 오름 · A등급만",up.length,"st-up3",up.slice(0,3).join(" · "))+k("−3% 이하 내림 · 인하 근거 · A등급만",dn.length,"st-dn3",dn.slice(0,3).join(" · "))+
+  k("신뢰도 A · B · C",["A","B","C"].map(t=>all.filter(c=>(c.trust||"A")===t).length).join(" · "),"c","A 판정 근거 · B 참고 · C 제외");
  const w=document.getElementById("warn");
  if(!T.has_key){w.style.display="block";w.innerHTML="<b>국가별 수입 단가는 API 키를 넣으면 채워집니다.</b> 지금은 「중국 현물」 칸만 값이 있습니다. 공공데이터포털에서 「관세청_품목별 국가별 수출입실적(GW)」 활용 신청 → 받은 일반 인증키를 <code>mat-eye/.env</code> 에 <code>DATA_GO_KR_KEY=키</code> 한 줄로 저장 → MAT-EYE 를 다시 켜면 됩니다.";}
  else if(!T.has_import){w.style.display="block";w.innerHTML="<b>API 키는 있는데 아직 수입 통계를 받지 못했습니다.</b> <button onclick='fetchNow(this)'>지금 받기</button> <span id='fm'></span>";}
@@ -83,7 +93,8 @@ function draw(){
  document.getElementById("tb").innerHTML=R.map(r=>`<tr><td class="p"><b>${esc(r.name)}</b><span class="kind ${esc(r.kind)}">${esc(r.kind)}</span><small>${esc(r.parts)} · HS ${esc(r.hs)}${r.hs_check?" (확인 필요)":""}</small></td>${C.map(c=>{const x=r.cells[c.code]||{};
    if(x.value==null)return `<td class="none" title="${esc(x.memo||"")}">–</td>`;
    const id=r.id+"|"+c.code;
-   return `<td class="v ${cls(x.change)} ${SEL===id?"sel":""}" data-id="${id}"><b>${val(x.value)}</b>${x.small?'<span class="sm">소량</span>':""}<small class="st-${cls(x.change)||"flat"}">${ar(x.change)||"&nbsp;"}</small><small class="m">${esc(ym(x.period))}</small></td>`}).join("")}</tr>`).join("");
+   const t=x.trust||"A",j=judge(x);
+   return `<td class="v t${t} ${cls(j)} ${SEL===id?"sel":""}" data-id="${id}" title="신뢰도 ${t} · ${esc(TRN[t])} — ${esc(x.why||"")}"><b>${val(x.value)}</b><span class="tr ${t}">${t}</span><small class="st-${t==="C"?"flat":cls(x.change)||"flat"}">${t==="C"?"판정 제외":(ar(x.change)||"&nbsp;")}</small><small class="m">${esc(per(x))}</small></td>`}).join("")}</tr>`).join("");
  document.querySelectorAll("td.v").forEach(td=>td.onclick=()=>{SEL=td.dataset.id;draw();detail()});
 }
 function detail(){
@@ -91,7 +102,9 @@ function detail(){
  if(!x||x.value==null)return;
  const P=document.getElementById("panel");P.style.display="block";
  document.getElementById("pt").innerHTML=`<span class="c">${esc(r.name)}</span> · ${esc(c.name)} <span class="m" style="font-size:14px">${esc(x.basis)}</span>`;
- document.getElementById("pm").innerHTML=`최근 ${esc(ym(x.period))} <b>${val(x.value)} ${U==="usd"?"USD/kg":"원/kg"}</b>${x.raw?` (${esc(x.raw)})`:""} · 직전 ${val(x.prev)} · 변동 <span class="st-${cls(x.change)||"flat"}">${ar(x.change)||"–"}</span>${x.kg!=null?` · 물량 ${Math.round(x.kg/1000).toLocaleString("ko-KR")} t`:""} · 출처 ${/^https?:/.test(x.source)?`<a href="${esc(x.source)}" target="_blank">${esc(x.source)}</a>`:esc(x.source)}`;
+ const t=x.trust||"A",pw=x.prev_window?ym(x.prev_window.split("~")[0])+"~"+x.prev_window.split("~")[1].slice(4):"직전";
+ document.getElementById("pm").innerHTML=`<span class="tr ${t}" style="margin:0 6px 0 0">${t}</span><b>신뢰도 ${t} · ${esc(TRN[t])}</b> — ${esc(x.why||"")}<br>`+
+  `${x.window?"최근 3개월 "+esc(per(x)):"최근 "+esc(ym(x.period))} <b>${val(x.value)} ${U==="usd"?"USD/kg":"원/kg"}</b>${x.raw?` (${esc(x.raw)})`:""} · ${x.window?esc(pw)+" 평균":"직전"} ${val(x.prev)} · 변동 <span class="st-${cls(x.change)||"flat"}">${ar(x.change??x.change_raw)||"–"}</span>${x.kg!=null?` · 물량(3개월) ${Math.round(x.kg/1000).toLocaleString("ko-KR")} t`:""}${x.kg_prev!=null?` · 앞 3개월 ${Math.round(x.kg_prev/1000).toLocaleString("ko-KR")} t`:""} · 출처 ${/^https?:/.test(x.source)?`<a href="${esc(x.source)}" target="_blank">${esc(x.source)}</a>`:esc(x.source)}`;
  const s=x.series||[],svg=document.getElementById("chart"),W=svg.clientWidth||1000,H=190,p=36;
  if(s.length<2){svg.innerHTML=`<text x="10" y="40" fill="#8fb8cc" font-size="13">추이는 값이 2개 이상 쌓이면 그려집니다.</text>`;return}
  const vs=s.map(a=>a[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||mx*.05||1;

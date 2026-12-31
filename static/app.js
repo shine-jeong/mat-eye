@@ -244,7 +244,7 @@ function drawResin(R) {
   const colName = Object.fromEntries((R.columns || []).map((c) => [c.code, c.name]));
   const rows = (R.rows || []).map((r) => ({ r, v: pick(r) }));
   const has = rows.filter((x) => x.v), cells = rows.reduce((n, x) => n + Object.values(x.r.cells || {}).filter((c) => c.value != null).length, 0);
-  const total = rows.length * (R.columns || []).length, up = has.filter((x) => (x.v.change || 0) >= 1);
+  const total = rows.length * (R.columns || []).length, up = has.filter((x) => (x.v.trust || "A") === "A" && (x.v.change || 0) >= 1);   // 신뢰도 A 만 판정
   countTo("kResin", rows.length); $("kResinE").textContent = `값 있음 ${has.length}종`;
   countTo("kCells", cells); $("kCellsE").textContent = `전체 ${total}칸 · ${R.has_import ? "수입가 있음" : "수입가 대기"}`;
   countTo("kRUp", up.length); $("kRUpE").textContent = up.map((x) => x.r.name.split(" ")[0]).join("·") || "없음";
