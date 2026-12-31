@@ -224,6 +224,9 @@ def build(usdcny: float | None, usdkrw: float | None) -> dict:
     end = all_ym[-1] if all_ym else f"{date.today():%Y%m}"   # 통계가 있는 마지막 달
 
     rows = []
+    share: dict = {}   # 같은 관세 품목번호를 나눠 쓰는 수지들 — 화면에 「같은 번호」로 알린다
+    for r in cfg["resins"]:
+        share.setdefault(r["hs"], []).append(r["name"])
     for r in cfg["resins"]:
         cells = {}
         s = spot.get(r["id"], {})
@@ -259,17 +262,33 @@ def build(usdcny: float | None, usdkrw: float | None) -> dict:
                     x["trust"], x["why"] = "B", f"{bn} {bc:+.1f}% 흐름과 {abs(x['change'] - bc):.0f}%p 어긋남 — 등급·물량 구성 바뀜 의심"
                 elif x.get("trust") == "A" and x.get("change") is not None:
                     x["why"] += f" · {bn} {bc:+.1f}% 흐름과 같음"
+        else:    # 공개 시세가 없는 수지: 같은 수지 다른 나라 변동의 중앙값과 견준다
+            codes = [ct["code"] for ct in cfg["countries"]] + ["KR_EXP"]
+            chs = sorted(cells[c]["change"] for c in codes if cells[c].get("change") is not None and cells[c].get("trust") != "C")
+            if len(chs) >= 3:
+                med = chs[len(chs) // 2]
+                for code in codes:
+                    x = cells[code]
+                    if x.get("trust") == "A" and x.get("change") is not None and abs(x["change"] - med) > CROSS_PT:
+                        x["trust"], x["why"] = "B", f"다른 나라 변동 중앙값 {med:+.1f}%와 {abs(x['change'] - med):.0f}%p 어긋남 — 이 나라만 튐(공개 시세 없음)"
+                    elif x.get("trust") == "A" and x.get("change") is not None:
+                        x["why"] += f" · 다른 나라 변동 중앙값 {med:+.1f}%와 같은 흐름"
+            else:
+                for code in codes:
+                    x = cells[code]
+                    if x.get("trust") == "A" and x.get("change") is not None:
+                        x["trust"], x["why"] = "B", "견줄 공개 시세 · 다른 나라 값이 부족 — 교차 확인 못 함"
         for k in ("CN_SPOT", "ASIA"):   # 주간 공개 시세: 한 곳 값이라 A, 변동은 직전 값 대비
             if cells[k].get("value") is not None:
                 cells[k].update(trust="A", why="공개 시세(주간) · 직전 발표 대비")
-        rows.append({**r, "cells": cells})
+        rows.append({**r, "cells": cells, "hs_share": [n for n in share[r["hs"]] if n != r["name"]]})
 
     cols = [{"code": "CN_SPOT", "name": "중국 현물", "sub": "주간 · SunSirs"},
             {"code": "ASIA", "name": "아시아 국제가", "sub": "주간 · CFR · PLAS.COM"}] + \
            [{"code": c["code"], "name": c["name"], "sub": "수입 단가 · 3개월"} for c in cfg["countries"]] + \
            [{"code": "KR_EXP", "name": "한국", "sub": "수출 단가 · 3개월"}]
     return {"columns": cols, "rows": rows, "usdcny": usdcny, "usdkrw": usdkrw,
-            "has_key": bool(load_key()), "end": end, "has_import": bool(imp),
+            "has_key": bool(load_key()), "end": end, "types": cfg.get("types") or sorted({r["kind"] for r in cfg["resins"]}), "has_import": bool(imp),
             "import_updated": time.strftime("%Y-%m-%d %H:%M", time.localtime(IMPORT_CSV.stat().st_mtime)) if IMPORT_CSV.exists() else None}
 
 

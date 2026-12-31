@@ -1,23 +1,588 @@
 {
- "_설명": "휴롬이 쓰는 플라스틱 수지 × 국가별 단가 설정. hs = 관세청 품목번호(6자리). spot = SunSirs 중국 현물 이름(없으면 null). hs_check=true 는 품목번호가 다른 수지와 섞여 있거나 분류 확인이 필요한 것.",
+ "_설명": "수지 × 국가별 단가 설정. 목록 39종 = 정혁 2026-12-31 msg_9070b823 + TRITAN·ECOZEN·블렌드·강화(msg_e81bce6a) + 보충(EVA·PA12·PPA·POK) + 휴롬 사용(EPS·실리콘). Type 순서 = types. hs = 관세청 품목번호(6자리) — 같은 번호를 여러 수지가 나눠 쓰면 hs_check=true(국가별 값이 같고 신뢰도 최대 B). spot = SunSirs 중국 현물 이름. parts = 휴롬에서 쓰는 부품(빈칸이면 아직 안 씀).",
  "countries": [
-  {"code": "CN", "name": "중국"},
-  {"code": "TW", "name": "대만"},
-  {"code": "JP", "name": "일본"},
-  {"code": "US", "name": "미국"},
-  {"code": "SA", "name": "사우디"},
-  {"code": "TH", "name": "태국"}
+  {
+   "code": "CN",
+   "name": "중국"
+  },
+  {
+   "code": "TW",
+   "name": "대만"
+  },
+  {
+   "code": "JP",
+   "name": "일본"
+  },
+  {
+   "code": "US",
+   "name": "미국"
+  },
+  {
+   "code": "SA",
+   "name": "사우디"
+  },
+  {
+   "code": "TH",
+   "name": "태국"
+  }
  ],
  "resins": [
-  {"id": "abs",  "name": "ABS",            "kind": "범용", "parts": "본체·하우징",        "hs": "390330", "spot": null},
-  {"id": "pp",   "name": "PP",             "kind": "범용", "parts": "본체·하우징",        "hs": "390210", "spot": "PP"},
-  {"id": "pc",   "name": "PC",             "kind": "범용", "parts": "스크류·드럼·볼",     "hs": "390740", "spot": "PC"},
-  {"id": "pom",  "name": "POM",            "kind": "범용", "parts": "기어 · 스크류",       "hs": "390710", "spot": null},
-  {"id": "pvc",  "name": "PVC",            "kind": "범용", "parts": "전원코드",           "hs": "390410", "spot": "PVC"},
-  {"id": "eps",  "name": "PS · EPS",       "kind": "범용", "parts": "포장",               "hs": "390311", "spot": null},
-  {"id": "pet",  "name": "PET (코폴리에스터 참고)", "kind": "참고", "parts": "트라이탄·에코젠 방향 참고", "hs": "390761", "spot": "PET"},
-  {"id": "copes","name": "코폴리에스터 (트라이탄·에코젠)", "kind": "특수", "parts": "스크류·드럼·볼", "hs": "390799", "spot": null, "hs_check": true},
-  {"id": "pei",  "name": "PEI (울템) · PPSU", "kind": "특수", "parts": "스크류·드럼·볼",  "hs": "391190", "spot": null, "hs_check": true},
-  {"id": "sil",  "name": "실리콘",          "kind": "특수", "parts": "패킹",               "hs": "391000", "spot": null, "hs_check": true}
+  {
+   "id": "abs",
+   "name": "ABS",
+   "en": "Acrylonitrile Butadiene Styrene",
+   "feat": "내충격성, 외관 우수",
+   "kind": "범용 (Commodity)",
+   "hs": "390330",
+   "spot": null,
+   "parts": "본체·하우징"
+  },
+  {
+   "id": "pp",
+   "name": "PP",
+   "en": "Polypropylene",
+   "feat": "경량, 내화학성, 경제성",
+   "kind": "범용 (Commodity)",
+   "hs": "390210",
+   "spot": "PP",
+   "parts": "본체·하우징"
+  },
+  {
+   "id": "pe",
+   "name": "PE",
+   "en": "Polyethylene",
+   "feat": "내화학성, 유연성 (관세 통계는 LLDPE 번호 기준)",
+   "kind": "범용 (Commodity)",
+   "hs": "390140",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "hdpe",
+   "name": "HDPE",
+   "en": "High-Density Polyethylene",
+   "feat": "강성, 내화학성",
+   "kind": "범용 (Commodity)",
+   "hs": "390120",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "ldpe",
+   "name": "LDPE",
+   "en": "Low-Density Polyethylene",
+   "feat": "유연성, 필름 가공",
+   "kind": "범용 (Commodity)",
+   "hs": "390110",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "eva",
+   "name": "EVA",
+   "en": "Ethylene Vinyl Acetate",
+   "feat": "유연성, 투명성, 완충",
+   "kind": "범용 (Commodity)",
+   "hs": "390130",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "ps",
+   "name": "PS",
+   "en": "Polystyrene",
+   "feat": "성형성, 경제성",
+   "kind": "범용 (Commodity)",
+   "hs": "390319",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "hips",
+   "name": "HIPS",
+   "en": "High Impact Polystyrene",
+   "feat": "내충격성 개선",
+   "kind": "범용 (Commodity)",
+   "hs": "390319",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pvc",
+   "name": "PVC",
+   "en": "Polyvinyl Chloride",
+   "feat": "내화학성, 난연성",
+   "kind": "범용 (Commodity)",
+   "hs": "390410",
+   "spot": "PVC",
+   "parts": "전원코드"
+  },
+  {
+   "id": "pet",
+   "name": "PET",
+   "en": "Polyethylene Terephthalate",
+   "feat": "투명성, 치수 안정성",
+   "kind": "범용 (Commodity)",
+   "hs": "390761",
+   "spot": "PET",
+   "parts": "코폴리에스터 방향 참고"
+  },
+  {
+   "id": "san",
+   "name": "SAN",
+   "en": "Styrene Acrylonitrile",
+   "feat": "투명성, 강성",
+   "kind": "범용 (Commodity)",
+   "hs": "390320",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "pc",
+   "name": "PC",
+   "en": "Polycarbonate",
+   "feat": "투명성, 내충격성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390740",
+   "spot": "PC",
+   "parts": "스크류·드럼·볼"
+  },
+  {
+   "id": "pmma",
+   "name": "PMMA",
+   "en": "Polymethyl Methacrylate",
+   "feat": "고투명성, 내후성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390610",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "asa",
+   "name": "ASA",
+   "en": "Acrylonitrile Styrene Acrylate",
+   "feat": "내후성, 내충격성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390390",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pa6",
+   "name": "PA6",
+   "en": "Polyamide 6",
+   "feat": "내마모성, 기계적 강도",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390810",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pa66",
+   "name": "PA66",
+   "en": "Polyamide 66",
+   "feat": "내열성, 내마모성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390810",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pa12",
+   "name": "PA12",
+   "en": "Polyamide 12",
+   "feat": "저흡수, 유연성, 내화학성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390810",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "ppa",
+   "name": "PPA",
+   "en": "Polyphthalamide",
+   "feat": "고내열 폴리아미드, 치수 안정성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390890",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "pom",
+   "name": "POM",
+   "en": "Polyoxymethylene",
+   "feat": "저마찰, 치수 정밀성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390710",
+   "spot": null,
+   "parts": "기어 · 스크류"
+  },
+  {
+   "id": "pok",
+   "name": "POK",
+   "en": "Polyketone",
+   "feat": "저마찰, 내마모(기어), 내화학성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390799",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "pbt",
+   "name": "PBT",
+   "en": "Polybutylene Terephthalate",
+   "feat": "전기 절연성, 치수 안정성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "ppe",
+   "name": "PPE",
+   "en": "Polyphenylene Ether",
+   "feat": "내열성, 전기 절연성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390720",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "mppe",
+   "name": "mPPE",
+   "en": "Modified Polyphenylene Ether",
+   "feat": "치수 안정성, 내열성",
+   "kind": "엔지니어링 (EP)",
+   "hs": "390720",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "petg",
+   "name": "PETG",
+   "en": "Glycol-modified PET",
+   "feat": "투명성, 가공성",
+   "kind": "코폴리에스터",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pctg",
+   "name": "PCTG",
+   "en": "Glycol-modified PCT",
+   "feat": "투명성, 내충격성",
+   "kind": "코폴리에스터",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "tritan",
+   "name": "TRITAN",
+   "en": "Eastman 브랜드 코폴리에스터",
+   "feat": "투명 용기, 식품 접촉 부품",
+   "kind": "코폴리에스터",
+   "hs": "390799",
+   "spot": null,
+   "parts": "스크류·드럼·볼",
+   "hs_check": true
+  },
+  {
+   "id": "ecozen",
+   "name": "ECOZEN",
+   "en": "SK케미칼 브랜드 코폴리에스터",
+   "feat": "투명 용기, 식품 접촉 부품",
+   "kind": "코폴리에스터",
+   "hs": "390799",
+   "spot": null,
+   "parts": "스크류·드럼·볼",
+   "hs_check": true
+  },
+  {
+   "id": "pps",
+   "name": "PPS",
+   "en": "Polyphenylene Sulfide",
+   "feat": "고내열성, 내화학성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pes",
+   "name": "PES",
+   "en": "Polyethersulfone",
+   "feat": "고내열성, 내열수성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pesu",
+   "name": "PESU",
+   "en": "Polyethersulfone",
+   "feat": "PES와 동일 계열의 표준 약어",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "psu",
+   "name": "PSU",
+   "en": "Polysulfone",
+   "feat": "내열성, 가수분해 저항성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "ppsu",
+   "name": "PPSU",
+   "en": "Polyphenylsulfone",
+   "feat": "고내열성, 반복 세척 내구성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": "스크류·드럼·볼"
+  },
+  {
+   "id": "pei",
+   "name": "PEI",
+   "en": "Polyetherimide",
+   "feat": "고내열성, 강성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "391190",
+   "spot": null,
+   "hs_check": true,
+   "parts": "스크류·드럼·볼(울템)"
+  },
+  {
+   "id": "peek",
+   "name": "PEEK",
+   "en": "Polyether Ether Ketone",
+   "feat": "초고내열성, 내화학성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "390720",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pekk",
+   "name": "PEKK",
+   "en": "Polyether Ketone Ketone",
+   "feat": "고내열성, 기계적 강도",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "390720",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "lcp",
+   "name": "LCP",
+   "en": "Liquid Crystal Polymer",
+   "feat": "고유동성, 치수 안정성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "ptfe",
+   "name": "PTFE",
+   "en": "Polytetrafluoroethylene",
+   "feat": "저마찰, 내화학성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "390461",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "pvdf",
+   "name": "PVDF",
+   "en": "Polyvinylidene Fluoride",
+   "feat": "내화학성, 내후성",
+   "kind": "슈퍼엔지니어링 (SEP)",
+   "hs": "390469",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pcabs",
+   "name": "PC/ABS",
+   "en": "폴리머 블렌드",
+   "feat": "외장재, 구조 부품",
+   "kind": "블렌드 · 강화",
+   "hs": "390740",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "pcpbt",
+   "name": "PC/PBT",
+   "en": "폴리머 블렌드",
+   "feat": "내충격·내화학 부품",
+   "kind": "블렌드 · 강화",
+   "hs": "390740",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "gfpp",
+   "name": "GF-PP",
+   "en": "유리섬유 강화 PP",
+   "feat": "고강성 구조 부품",
+   "kind": "블렌드 · 강화",
+   "hs": "390210",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "gfpa",
+   "name": "GF-PA",
+   "en": "유리섬유 강화 PA",
+   "feat": "기어, 구조 부품",
+   "kind": "블렌드 · 강화",
+   "hs": "390810",
+   "spot": null,
+   "parts": "",
+   "hs_check": true
+  },
+  {
+   "id": "tpe",
+   "name": "TPE",
+   "en": "Thermoplastic Elastomer",
+   "feat": "탄성, 유연성",
+   "kind": "엘라스토머 (TPE)",
+   "hs": "390390",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "tpu",
+   "name": "TPU",
+   "en": "Thermoplastic Polyurethane",
+   "feat": "내마모성, 탄성",
+   "kind": "엘라스토머 (TPE)",
+   "hs": "390950",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "tpo",
+   "name": "TPO",
+   "en": "Thermoplastic Polyolefin",
+   "feat": "내충격성, 유연성",
+   "kind": "엘라스토머 (TPE)",
+   "hs": "390230",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "tpv",
+   "name": "TPV",
+   "en": "Thermoplastic Vulcanizate",
+   "feat": "고무 탄성, 내후성",
+   "kind": "엘라스토머 (TPE)",
+   "hs": "390290",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pla",
+   "name": "PLA",
+   "en": "Polylactic Acid",
+   "feat": "바이오 기반, 특정 조건에서 생분해",
+   "kind": "바이오 · 생분해",
+   "hs": "390770",
+   "spot": null,
+   "parts": ""
+  },
+  {
+   "id": "pha",
+   "name": "PHA",
+   "en": "Polyhydroxyalkanoate",
+   "feat": "바이오 기반, 생분해성",
+   "kind": "바이오 · 생분해",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "pbs",
+   "name": "PBS",
+   "en": "Polybutylene Succinate",
+   "feat": "생분해성, 유연성",
+   "kind": "바이오 · 생분해",
+   "hs": "390799",
+   "spot": null,
+   "hs_check": true,
+   "parts": ""
+  },
+  {
+   "id": "eps",
+   "name": "EPS",
+   "en": "Expandable Polystyrene",
+   "feat": "경량 완충, 포장재",
+   "kind": "기타 (휴롬 사용)",
+   "hs": "390311",
+   "spot": null,
+   "parts": "포장"
+  },
+  {
+   "id": "sil",
+   "name": "실리콘",
+   "en": "Silicone",
+   "feat": "내열, 탄성, 식품 접촉",
+   "kind": "기타 (휴롬 사용)",
+   "hs": "391000",
+   "spot": null,
+   "hs_check": true,
+   "parts": "패킹"
+  }
+ ],
+ "types": [
+  "범용 (Commodity)",
+  "엔지니어링 (EP)",
+  "코폴리에스터",
+  "슈퍼엔지니어링 (SEP)",
+  "블렌드 · 강화",
+  "엘라스토머 (TPE)",
+  "바이오 · 생분해",
+  "기타 (휴롬 사용)"
  ]
 }
