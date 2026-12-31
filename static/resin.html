@@ -37,7 +37,15 @@ td.none{color:#4b6f84;font-size:12px}
 .tr{display:inline-block;font:700 10px Consolas,monospace;width:14px;line-height:14px;margin-left:4px;vertical-align:2px;border:1px solid}
 .tr.A{color:#5cff8a;border-color:#2f8a52}.tr.B{color:#f2c14a;border-color:#8a6d2a}.tr.C{color:#8fb8cc;border-color:#3d5c6e}
 td.tB b{opacity:.85}td.tC{opacity:.5}td.tC:hover{opacity:.9}
-.lg{font-size:12.5px;color:#b9dcec;margin:10px 0 0}.lg .tr{margin:0 3px 0 10px}
+/* 신뢰도 A·B·C 설명 줄 (2026-12-31 정혁 msg_43b9a1df 「ABC 설명을 알 수 있게」) */
+.lgd{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:0;margin:12px 0 2px;border:1px solid rgba(79,227,255,.35);background:rgba(6,28,48,.72);
+ clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.lgd>div{padding:9px 14px;border-left:1px solid #14405c;font-size:13px;line-height:1.55;color:#b9dcec}
+.lgd>div:first-child{border-left:0;display:flex;flex-direction:column;justify-content:center;font:800 11px Bahnschrift,"Malgun Gothic";letter-spacing:2px;color:#4fe3ff;white-space:nowrap}
+.lgd>div:first-child small{font:400 12px "Malgun Gothic";letter-spacing:0;color:#8fb8cc;margin-top:2px}
+.lgd b{font-size:14px}.lgd .tr{margin:0 6px 0 0;vertical-align:1px}
+.lgd .A b{color:#5cff8a}.lgd .B b{color:#f2c14a}.lgd .C b{color:#8fb8cc}
+.lgd em{font-style:normal;color:#e4f7ff}
 .sm{font-size:10.5px;border:1px solid #8fb8cc;color:#8fb8cc;padding:0 3px;margin-left:3px}
 .panel{margin-top:14px;border:1px solid rgba(79,227,255,.45);background:rgba(6,28,48,.72);padding:12px 16px;display:none}
 .panel h3{margin:0 0 6px;font-size:18px}.panel .m{font-size:13px}
@@ -55,6 +63,18 @@ td.tB b{opacity:.85}td.tC{opacity:.5}td.tC:hover{opacity:.9}
   <a class="x" href="/api/resin.csv">엑셀 받기 ↓</a><a href="/">← 첫 화면</a>
  </div>
 </div>
+ <div class="lgd" id="lgd">
+  <div>TRUST<small>신뢰도란?</small><small>칸 오른쪽 위 글자</small></div>
+  <div class="A"><span class="tr A">A</span><b>판정 근거</b> — 믿고 써도 되는 값<br>
+   <em>오름 · 내림 판정과 색은 A 칸만</em> 씁니다.<br>
+   조건 모두 충족: ① 최근 3개월 · 그 앞 3개월 수입이 각각 3톤 이상 ② 12개월 월 단가가 크게 출렁이지 않음 ③ 국제 공개 시세(아시아 → 중국 현물)와 변동 차이 15%p 안</div>
+  <div class="B"><span class="tr B">B</span><b>참고 · 방향만</b> — 값은 있지만 흔들림<br>
+   <em>오르는지 내리는지 방향만</em> 보세요. 판정 개수에는 안 들어갑니다.<br>
+   하나라도 해당: 월 단가 출렁임 큼 · 국제 시세와 15%p 넘게 어긋남(등급 · 물량 구성 바뀜 의심) · 특수 수지(품목번호에 다른 수지 섞임)</div>
+  <div class="C"><span class="tr C">C</span><b>판정 제외</b> — 판단에 쓰지 않음<br>
+   <em>값은 흐리게, 변동 대신 「판정 제외」</em>로 표시합니다.<br>
+   하나라도 해당: 3개월 수입 3톤 미만(소량) · 최근 3개월 거래 없음 · 같은 수지 다른 나라 값과 3배 넘게 차이(다른 등급 · 품목 섞임 의심)</div>
+ </div>
 <div class="warn" id="warn" style="display:none"></div>
 <table><thead id="th"></thead><tbody id="tb"></tbody></table>
 <div class="panel" id="panel"><h3 id="pt"></h3><div class="m" id="pm"></div><svg id="chart" width="100%" height="190"></svg></div>
@@ -84,7 +104,10 @@ function draw(){
  const up=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>judge(c)>=3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
  const dn=T.rows.flatMap(r=>Object.entries(r.cells).filter(([,c])=>judge(c)<=-3).map(([code])=>r.name+"·"+(C.find(x=>x.code===code)||{}).name));
  document.getElementById("kpis").innerHTML=k("수지 종류",T.rows.length,"c")+k("값 있는 칸",all.length+" / "+T.rows.length*C.length,"c")+k("+3% 이상 오름 · A등급만",up.length,"st-up3",up.slice(0,3).join(" · "))+k("−3% 이하 내림 · 인하 근거 · A등급만",dn.length,"st-dn3",dn.slice(0,3).join(" · "))+
-  k("신뢰도 A · B · C",["A","B","C"].map(t=>all.filter(c=>(c.trust||"A")===t).length).join(" · "),"c","A 판정 근거 · B 참고 · C 제외");
+  `<div class="k" style="cursor:help" title="A 판정 근거: 물량 충분 · 단가 안정 · 국제 시세와 같은 흐름
+B 참고: 출렁임 큼 · 시세와 어긋남 · 특수 수지
+C 제외: 소량 · 거래 없음 · 다른 나라와 3배 차이
+(아래 설명 줄 참고)"><small>신뢰도 A · B · C</small><b class="c">${["A","B","C"].map(t=>all.filter(c=>(c.trust||"A")===t).length).join(" · ")}</b><small>A 판정 근거 · B 참고 · C 제외 ↓ 설명</small></div>`;
  const w=document.getElementById("warn");
  if(!T.has_key){w.style.display="block";w.innerHTML="<b>국가별 수입 단가는 API 키를 넣으면 채워집니다.</b> 지금은 「중국 현물」 칸만 값이 있습니다. 공공데이터포털에서 「관세청_품목별 국가별 수출입실적(GW)」 활용 신청 → 받은 일반 인증키를 <code>mat-eye/.env</code> 에 <code>DATA_GO_KR_KEY=키</code> 한 줄로 저장 → MAT-EYE 를 다시 켜면 됩니다.";}
  else if(!T.has_import){w.style.display="block";w.innerHTML="<b>API 키는 있는데 아직 수입 통계를 받지 못했습니다.</b> <button onclick='fetchNow(this)'>지금 받기</button> <span id='fm'></span>";}
